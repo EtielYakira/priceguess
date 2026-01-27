@@ -1,43 +1,71 @@
-# Astro Starter Kit: Minimal
+# PriceGuess Israel
 
-```sh
-npm create astro@latest -- --template minimal
-```
+Daily price-guessing game powered by Astro SSR, Cloudflare Pages, and D1. A
+Cloudflare Worker cron scrapes Shufersal pricing nightly and writes the daily
+challenge into D1.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
-
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
+## Project structure
 
 ```text
-/
-├── public/
+priceguess-israel/
+├── migrations/                # D1 schema
+├── workers/                   # CRON scraper worker
 ├── src/
+│   ├── components/
+│   ├── lib/
 │   └── pages/
-│       └── index.astro
-└── package.json
+└── wrangler.jsonc             # Pages config (D1 binding)
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Local development
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+```bash
+npm install
+npm run dev
+```
 
-Any static assets, like images, can be placed in the `public/` directory.
+## D1 setup
 
-## 🧞 Commands
+1. Create a D1 database in Cloudflare (name: `priceguess-israel`).
+2. Replace `REPLACE_WITH_D1_DATABASE_ID` in:
+   - `wrangler.jsonc` (Astro Pages runtime)
+   - `workers/wrangler.toml` (CRON worker)
+3. Run migrations:
+   ```bash
+   npx wrangler d1 execute priceguess-israel --file migrations/0001_init.sql
+   ```
 
-All commands are run from the root of the project, from a terminal:
+## CRON worker deployment
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+```bash
+cd workers
+npx wrangler deploy -c wrangler.toml
+```
 
-## 👀 Want to learn more?
+The CRON schedule is set to `0 0 * * *` UTC in `workers/wrangler.toml`.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Manual trigger (optional)
+
+Set a secret token once:
+
+```bash
+cd workers
+npx wrangler secret put RUN_TOKEN
+```
+
+Then call the worker:
+
+```
+https://priceguess-daily-scrape.etielyakira.workers.dev/run?token=YOUR_TOKEN
+```
+
+## Auth (Cloudflare Zero Trust)
+
+Logged-in users are inferred via the `cf-access-jwt-assertion` header. The UI
+still works without auth, but guesses are only persisted when the header is
+present.
+
+## Cloudflare Pages deployment
+
+Use the root `priceguess-israel/` folder when creating the Pages project. The
+SSR runtime uses `wrangler.jsonc` for the `DB` binding.

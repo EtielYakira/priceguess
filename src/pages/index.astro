@@ -1,17 +1,52 @@
 ---
+import "../styles/global.css";
+import GuessGame from "../components/GuessGame";
+import { getTodayChallenge, getUserFromAccessHeaders } from "../lib/challenge";
 
+const runtime = Astro.locals.runtime as { env?: { DB?: D1Database } } | undefined;
+const db = runtime?.env?.DB;
+const challenge = db ? await getTodayChallenge(db) : null;
+const user = getUserFromAccessHeaders(Astro.request.headers);
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>PriceGuess Israel</title>
+  </head>
+  <body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-slate-100 text-slate-900">
+    <main class="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-10 px-6 py-12">
+      <header class="flex flex-col gap-3">
+        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
+          משחק המחיר היומי
+        </p>
+        <h1 class="text-4xl font-semibold text-slate-900">PriceGuess Israel</h1>
+        <p class="max-w-2xl text-sm text-slate-500">
+          Guess the Shufersal price in 6 tries. Log in to track your streak and
+          unlock the archive.
+        </p>
+      </header>
+
+      {challenge ? (
+        <GuessGame
+          client:load
+          itemName={challenge.itemName}
+          description={challenge.description}
+          imageUrl={challenge.imageUrl}
+          unit={challenge.unit}
+          targetPrice={challenge.targetPrice}
+          challengeDate={challenge.challengeDate}
+          isLoggedIn={Boolean(user)}
+        />
+      ) : (
+        <div class="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-8 text-center text-sm text-slate-500">
+          The daily challenge is not ready yet. Please check back soon.
+        </div>
+      )}
+    </main>
+  </body>
 </html>
