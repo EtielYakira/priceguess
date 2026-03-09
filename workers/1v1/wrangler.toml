@@ -1,0 +1,22 @@
+name = "priceguess-1v1"
+main = "src/index.ts"
+compatibility_date = "2026-01-26"
+compatibility_flags = ["nodejs_compat"]
+
+[durable_objects]
+bindings = [
+  { name = "GAME_ROOM", class_name = "GameRoom" },
+  { name = "MATCHMAKER", class_name = "Matchmaker" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom", "Matchmaker"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "priceguess-israel"
+database_id = "7b71d847-2934-4467-98ff-83c6b4699ea1"
+
+[vars]
+ALLOWED_ORIGINS = "https://priceguess-israel.pages.dev,https://priceguess.pages.dev,https://priceguess-israel.etielyakira.workers.dev,https://price.etiel.dev"

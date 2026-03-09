@@ -19,5 +19,18 @@
 	],
 	"observability": {
     "enabled": true
-  }
+  },
+	"services": [
+		{
+			"binding": "GAME_SERVICE",
+			"service": "priceguess-1v1"
+		}
+	],
+	"vars": {
+		"GOOGLE_CLIENT_ID": "62036216999-eu0p52f162rhd74tvv8nnvmu6ubnp0vc.apps.googleusercontent.com"
+	},
+	// Custom domain — change "price" to any subdomain you want
+	"routes": [
+		{ "pattern": "price.etiel.dev", "custom_domain": true }
+	]
 }

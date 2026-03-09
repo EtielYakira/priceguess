@@ -1,0 +1,134 @@
+/* ══════════════════════════════════════════════════════════
+   PriceGuess Israel – Semantic Design Tokens
+
+   Principles:
+   • Semantic tokens — no "blue button", just --color-primary
+   • Light mode: off-white bg, deep text, shadows for depth
+   • Dark mode: dark gray bg (#121212+), lighter elevated surfaces,
+     desaturated colors, minimal shadows
+   • No pure black or pure white anywhere
+   • Contrast ratios: 4.5:1+ for body text, 3:1+ for large text
+   ══════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════
+   LIGHT MODE
+   ═══════════════════════════════════════════ */
+:root {
+  /* ── Brand ── */
+  --color-primary: #2563eb;          /* blue-600 – main actions, links */
+  --color-primary-light: #60a5fa;    /* blue-400 – hover accents */
+  --color-primary-dark: #1d4ed8;     /* blue-700 – pressed states */
+
+  /* ── Surfaces (depth via shadows) ── */
+  --color-bg-body: #2563eb;          /* brand gradient behind page */
+  --color-bg-page: #f8fafc;          /* off-white page — not #fff */
+  --color-bg-card: rgba(255, 255, 255, 0.92);
+  --color-bg-card-solid: #ffffff;
+  --color-bg-input: #ffffff;
+  --color-bg-header: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #1e40af 100%);
+  --color-bg-footer: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+  --color-bg-subtle: #eff6ff;        /* blue-50 – soft tinted bg */
+  --color-bg-elevated: #ffffff;       /* cards float above page */
+
+  /* ── Text (deep dark, not pure black) ── */
+  --color-text-primary: #1e293b;     /* slate-800 – body text */
+  --color-text-secondary: #475569;   /* slate-600 – secondary */
+  --color-text-muted: #94a3b8;       /* slate-400 – hints, captions */
+  --color-text-inverse: #f8fafc;     /* on dark surfaces */
+
+  /* ── Status (saturated ok for light mode) ── */
+  --color-correct: #059669;          /* emerald-600 */
+  --color-correct-bg: #ecfdf5;
+  --color-correct-border: #a7f3d0;
+  --color-near: #d97706;             /* amber-600 */
+  --color-near-bg: #fffbeb;
+  --color-near-border: #fde68a;
+  --color-far: #dc2626;              /* red-600 */
+  --color-far-bg: #fef2f2;
+  --color-far-border: #fecaca;
+
+  /* ── Borders ── */
+  --color-border: #e2e8f0;           /* slate-200 */
+  --color-border-card: rgba(226, 232, 240, 0.6);
+  --color-border-input: #bfdbfe;     /* blue-200 */
+  --color-border-input-focus: #3b82f6; /* blue-500 */
+
+  /* ── Shadows (depth hierarchy in light mode) ── */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.1);
+
+  /* ── Typography ── */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* ── Radii ── */
+  --radius-card: 1.5rem;
+  --radius-button: 1rem;
+  --radius-input: 1rem;
+
+  /* ── Title gradient (on dark header) ── */
+  --gradient-title-from: #ffffff;
+  --gradient-title-to: #bfdbfe;      /* blue-200 */
+
+  /* ── Overlay ── */
+  --color-overlay: rgba(15, 23, 42, 0.45);
+}
+
+/* ═══════════════════════════════════════════
+   DARK MODE
+   Elevated surfaces are LIGHTER (not darker).
+   Colors are desaturated to avoid harsh neon.
+   Shadows are minimal — depth from surface color.
+   ═══════════════════════════════════════════ */
+.dark {
+  /* ── Brand (desaturated + lighter for visibility on dark bg) ── */
+  --color-primary: #60a5fa;          /* blue-400 – softer on dark */
+  --color-primary-light: #93c5fd;    /* blue-300 – hover */
+  --color-primary-dark: #3b82f6;     /* blue-500 – pressed */
+
+  /* ── Surfaces (lighter = more elevated) ── */
+  --color-bg-body: #0f172a;          /* slate-900 – deepest layer */
+  --color-bg-page: #1e293b;          /* slate-800 – main surface */
+  --color-bg-card: rgba(51, 65, 85, 0.7);  /* slate-700/70 – elevated */
+  --color-bg-card-solid: #334155;    /* slate-700 – cards sit above page */
+  --color-bg-input: #1e293b;         /* same as page, recessed feel */
+  --color-bg-header: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #172554 100%);
+  --color-bg-footer: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+  --color-bg-subtle: rgba(96, 165, 250, 0.08); /* tinted hint */
+  --color-bg-elevated: #475569;      /* slate-600 – modals, tooltips */
+
+  /* ── Text (off-white primary, light gray secondary) ── */
+  --color-text-primary: #e2e8f0;     /* slate-200 – not pure white */
+  --color-text-secondary: #94a3b8;   /* slate-400 – secondary */
+  --color-text-muted: #64748b;       /* slate-500 – hints, captions */
+  --color-text-inverse: #1e293b;
+
+  /* ── Status (desaturated for dark mode) ── */
+  --color-correct: #34d399;          /* emerald-400 – slightly muted */
+  --color-correct-bg: rgba(6, 78, 59, 0.3);
+  --color-correct-border: rgba(52, 211, 153, 0.3);
+  --color-near: #fbbf24;             /* amber-400 */
+  --color-near-bg: rgba(120, 53, 15, 0.3);
+  --color-near-border: rgba(251, 191, 36, 0.3);
+  --color-far: #f87171;              /* red-400 – softer than red-500 */
+  --color-far-bg: rgba(153, 27, 27, 0.3);
+  --color-far-border: rgba(248, 113, 113, 0.3);
+
+  /* ── Borders (subtle, visible but not harsh) ── */
+  --color-border: #475569;           /* slate-600 */
+  --color-border-card: rgba(100, 116, 139, 0.3);
+  --color-border-input: #475569;
+  --color-border-input-focus: #60a5fa;
+
+  /* ── Shadows (minimal — depth via surface color, not shadow) ── */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-glow: 0 0 20px rgba(96, 165, 250, 0.08);
+
+  /* ── Title gradient ── */
+  --gradient-title-from: #93c5fd;    /* blue-300 */
+  --gradient-title-to: #bfdbfe;      /* blue-200 */
+
+  /* ── Overlay ── */
+  --color-overlay: rgba(0, 0, 0, 0.65);
+}

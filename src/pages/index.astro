@@ -1,52 +1,51 @@
 ---
-import "../styles/global.css";
+import BaseLayout from "../layouts/BaseLayout.astro";
 import GuessGame from "../components/GuessGame";
-import { getTodayChallenge, getUserFromAccessHeaders } from "../lib/challenge";
+import HowToPlay from "../components/HowToPlay";
+import { getTodayChallenge } from "../lib/challenge";
+import { getSessionUser } from "../lib/auth";
+import strings from "../i18n/he.json";
 
-const runtime = Astro.locals.runtime as { env?: { DB?: D1Database } } | undefined;
+const runtime = Astro.locals.runtime as
+  | { env?: { DB?: D1Database; SESSION_SECRET?: string } }
+  | undefined;
 const db = runtime?.env?.DB;
 const challenge = db ? await getTodayChallenge(db) : null;
-const user = getUserFromAccessHeaders(Astro.request.headers);
+
+const sessionUser = await getSessionUser(Astro.request, runtime?.env);
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>PriceGuess Israel</title>
-  </head>
-  <body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-slate-100 text-slate-900">
-    <main class="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-10 px-6 py-12">
-      <header class="flex flex-col gap-3">
-        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
-          משחק המחיר היומי
-        </p>
-        <h1 class="text-4xl font-semibold text-slate-900">PriceGuess Israel</h1>
-        <p class="max-w-2xl text-sm text-slate-500">
-          Guess the Shufersal price in 6 tries. Log in to track your streak and
-          unlock the archive.
-        </p>
-      </header>
+<BaseLayout title={`${strings.site.title} | ${strings.site.titleEn}`}>
+  <div class="flex flex-col gap-3 sm:gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-sm text-slate-500 dark:text-slate-400 animate-float-in" style="animation-delay: 0.1s;">
+        {strings.header.subtitle}
+      </p>
+      <div class="shrink-0">
+        <HowToPlay client:idle />
+      </div>
+    </div>
+  </div>
 
-      {challenge ? (
-        <GuessGame
-          client:load
-          itemName={challenge.itemName}
-          description={challenge.description}
-          imageUrl={challenge.imageUrl}
-          unit={challenge.unit}
-          targetPrice={challenge.targetPrice}
-          challengeDate={challenge.challengeDate}
-          isLoggedIn={Boolean(user)}
-        />
-      ) : (
-        <div class="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-8 text-center text-sm text-slate-500">
-          The daily challenge is not ready yet. Please check back soon.
-        </div>
-      )}
-    </main>
-  </body>
-</html>
+  {challenge ? (
+    <GuessGame
+      client:load
+      itemName={challenge.itemName}
+      description={challenge.description}
+      imageUrl={challenge.imageUrl}
+      unit={challenge.unit}
+      targetPrice={challenge.targetPrice}
+      challengeDate={challenge.challengeDate}
+      isLoggedIn={Boolean(sessionUser)}
+    />
+  ) : (
+    <div class="animate-float-in rounded-3xl border-2 border-dashed border-blue-200 dark:border-blue-800 bg-white/80 dark:bg-slate-800/80 p-10 text-center shadow-lg backdrop-blur-md">
+      <svg class="mx-auto mb-4 h-16 w-16 text-blue-300 dark:text-blue-700" style="animation: wiggle 2s ease-in-out infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+        <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/>
+      </svg>
+      <p class="text-base font-medium text-slate-600 dark:text-slate-300">{strings.game.challengeNotReady}</p>
+      <p class="mt-1 text-sm text-slate-400 dark:text-slate-500">{strings.game.comeBackSoon}</p>
+    </div>
+  )}
+</BaseLayout>

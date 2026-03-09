@@ -1,0 +1,13 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PreviewEditor from "../components/PreviewEditor";
+
+// Only available in dev mode
+if (!import.meta.env.DEV) {
+  return Astro.redirect("/");
+}
+---
+
+<BaseLayout title="Preview Editor | Dev" hideHeader={true} hideFooter={true}>
+  <PreviewEditor client:load />
+</BaseLayout>

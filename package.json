@@ -6,11 +6,17 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "astro build && wrangler deploy",
+    "deploy:worker": "cd workers && wrangler deploy",
+    "deploy:1v1": "cd workers/1v1 && npx wrangler deploy --config wrangler.toml",
+    "deploy:all": "npm run deploy:1v1 && npm run deploy"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.12",
     "@astrojs/react": "^4.4.2",
+    "@astrojs/sitemap": "^3.7.0",
+    "@react-spring/web": "^10.0.3",
     "@tailwindcss/vite": "^4.1.18",
     "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^19.2.9",
@@ -19,7 +25,8 @@
     "canvas-confetti": "^1.9.4",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "web-haptics": "^0.0.6"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260124.0"

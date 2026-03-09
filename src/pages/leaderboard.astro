@@ -1,0 +1,105 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getTierByKey } from "../lib/tiers";
+import { getSessionUser, getUserProfile } from "../lib/auth";
+
+const runtime = Astro.locals.runtime as
+  | { env?: { DB?: D1Database; SESSION_SECRET?: string } }
+  | undefined;
+const db = runtime?.env?.DB;
+
+const sessionUser = await getSessionUser(Astro.request, runtime?.env);
+let userProfile = null;
+if (sessionUser && db) {
+  userProfile = await getUserProfile(db, sessionUser.id);
+}
+
+type LeaderboardRow = {
+  username: string;
+  display_name: string;
+  picture_url: string;
+  rating_points: number;
+  tier: string;
+  wins: number;
+  losses: number;
+};
+
+let players: LeaderboardRow[] = [];
+if (db) {
+  const rows = await db.prepare(
+    `SELECT username, display_name, picture_url, rating_points, tier, wins, losses
+     FROM users
+     WHERE username IS NOT NULL
+     ORDER BY rating_points DESC
+     LIMIT 50`
+  ).all();
+  players = (rows.results || []) as unknown as LeaderboardRow[];
+}
+---
+
+<BaseLayout title="טבלת המובילים | נחש את המחיר!" description="טבלת המובילים של נחש את המחיר - ראו מי השחקנים הטובים ביותר, הדירוגים והליגות." maxWidth="max-w-3xl">
+  <div class="animate-float-in flex flex-col items-center gap-3 text-center">
+    <span class="text-5xl" style="animation: wiggle 2s ease-in-out infinite;">🏆</span>
+    <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 sm:text-4xl">טבלת המובילים</h1>
+    <p class="text-sm text-slate-500 dark:text-slate-400">השחקנים הטובים ביותר במשחק</p>
+  </div>
+
+  {players.length === 0 ? (
+    <div class="animate-float-in rounded-3xl border-2 border-dashed border-blue-200 dark:border-blue-800 bg-white/80 dark:bg-slate-800/80 p-10 text-center shadow-lg backdrop-blur-md">
+      <p class="text-base font-medium text-slate-600 dark:text-slate-300">עדיין אין שחקנים בטבלה.</p>
+      <p class="mt-1 text-sm text-slate-400 dark:text-slate-500">שחקו במצב מדורג כדי להופיע כאן!</p>
+    </div>
+  ) : (
+    <div class="flex flex-col gap-3 animate-float-in" style="animation-delay: 0.15s;">
+      {players.map((player, index) => {
+        const tier = getTierByKey(player.tier || "bronze");
+        const isCurrentUser = userProfile && player.username === userProfile.username;
+        const rankColors = index === 0 ? "from-yellow-400 to-amber-500" : index === 1 ? "from-slate-300 to-slate-400" : index === 2 ? "from-amber-600 to-amber-700" : "";
+        return (
+          <div
+            class={`flex items-center gap-3 rounded-2xl px-4 py-3 shadow-md backdrop-blur transition-all duration-200 hover:shadow-lg hover:scale-[1.01] ${isCurrentUser ? "bg-blue-50/95 dark:bg-blue-900/30 ring-2 ring-blue-400" : "bg-white/90 dark:bg-slate-800/90"}`}
+          >
+            {index < 3 ? (
+              <span class={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${rankColors} text-sm font-bold text-white shadow-sm`}>
+                {index + 1}
+              </span>
+            ) : (
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center text-sm font-bold text-slate-400">
+                {index + 1}
+              </span>
+            )}
+
+            <span class="text-xl shrink-0" title={tier.nameHe}>{tier.emoji}</span>
+
+            {player.picture_url && (
+              <img
+                src={player.picture_url}
+                alt=""
+                class="h-8 w-8 rounded-full shadow-sm shrink-0"
+                referrerpolicy="no-referrer"
+              />
+            )}
+
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="text-sm font-bold text-slate-800 dark:text-slate-200 truncate" dir="ltr">
+                {player.username || player.display_name || "Anonymous"}
+              </span>
+              <span class="text-[10px] text-slate-400" style={`color: ${tier.gradientFrom}`}>
+                {tier.nameHe}
+              </span>
+            </div>
+
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-bold" style={`color: ${tier.gradientFrom}`}>
+                {player.rating_points ?? 1000}
+              </span>
+              <span class="text-[10px] text-slate-400">
+                {player.wins ?? 0}W / {player.losses ?? 0}L
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</BaseLayout>

@@ -59,6 +59,11 @@ Then call the worker:
 https://priceguess-daily-scrape.etielyakira.workers.dev/run?token=YOUR_TOKEN
 ```
 
+## Production runner (local)
+
+For a small local helper that triggers the production worker and updates the
+production D1 database, see `priceguess-runner/`.
+
 ## Auth (Cloudflare Zero Trust)
 
 Logged-in users are inferred via the `cf-access-jwt-assertion` header. The UI

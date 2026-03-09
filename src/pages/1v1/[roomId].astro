@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import MultiplayerGame from "../../components/MultiplayerGame";
+import { getSessionUser, getUserProfile } from "../../lib/auth";
+
+const { roomId } = Astro.params;
+const wsUrl = import.meta.env.PUBLIC_WS_URL || "";
+
+const runtime = Astro.locals.runtime as
+  | { env?: { SESSION_SECRET?: string; DB?: D1Database } }
+  | undefined;
+
+const sessionUser = await getSessionUser(Astro.request, runtime?.env);
+let userProfile = null;
+if (sessionUser && runtime?.env?.DB) {
+  userProfile = await getUserProfile(runtime.env.DB, sessionUser.id);
+}
+
+const userData = userProfile
+  ? JSON.stringify({
+      id: userProfile.id,
+      displayName: userProfile.displayName,
+      picture: userProfile.picture,
+      ratingPoints: userProfile.ratingPoints,
+      tier: userProfile.tier,
+    })
+  : "null";
+---
+
+<BaseLayout title="1v1 משחק | נחש את המחיר!" description="משחק 1v1 בזמן אמת בנחש את המחיר!" hideHeader={true} hideFooter={true}>
+  <script is:inline set:html={`window.__PRICEGUESS_USER__ = ${userData};`}></script>
+  <MultiplayerGame client:load roomId={roomId!} wsUrl={wsUrl} />
+</BaseLayout>

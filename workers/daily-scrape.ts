@@ -21,16 +21,36 @@ type EnrichedItem = {
 
 const UPDATE_CATEGORY_URL =
   "https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=0&page=";
-const SEARCH_URL = "https://www.shufersal.co.il/online/he/search/results";
 const RANDOM_PAGES = [1, 2, 3, 4, 5, 6];
 const MAX_PAGE_ATTEMPTS = 4;
+const ITEMS_PER_SCRAPE = 10;
+
+function getIsraelDate(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+}
 
 export default {
   async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
-    ctx.waitUntil(runDailyScrape(env));
+    ctx.waitUntil(runScrape(env));
   },
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url);
+
+    if (url.pathname === "/test") {
+      try {
+        const result = await runScrape(env, true);
+        return new Response(JSON.stringify(result, null, 2), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Unknown error";
+        return new Response(JSON.stringify({ error: message }), {
+          status: 500,
+          headers: { "content-type": "application/json" },
+        });
+      }
+    }
 
     if (url.pathname !== "/run") {
       return new Response("Not found.", { status: 404 });
@@ -42,61 +62,95 @@ export default {
     }
 
     try {
-      await runDailyScrape(env);
-      return new Response("OK", { status: 200 });
+      const result = await runScrape(env);
+      return new Response(JSON.stringify(result, null, 2), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
-      return new Response(message, { status: 500 });
+      return new Response(JSON.stringify({ error: message }), {
+        status: 500,
+        headers: { "content-type": "application/json" },
+      });
     }
   },
 };
 
-async function runDailyScrape(env: Env) {
-  const challengeDate = new Date().toISOString().slice(0, 10);
-  const rawItem = await fetchRandomItem();
-  const enriched = await enrichItem(rawItem.itemCode);
+async function runScrape(env: Env, dryRun = false) {
+  const challengeDate = getIsraelDate();
+  console.log(`[scrape] Starting scrape for date: ${challengeDate}, target: ${ITEMS_PER_SCRAPE} items`);
 
-  const itemName = enriched?.name ?? rawItem.itemName;
-  const description = enriched?.description ?? rawItem.description;
-  const imageUrl = enriched?.imageUrl ?? null;
+  const rawItems = await fetchRandomItems(ITEMS_PER_SCRAPE);
+  console.log(`[scrape] Collected ${rawItems.length} unique items`);
 
-  await env.DB.prepare(
-    `INSERT INTO daily_challenges (
-      challenge_date,
-      item_code,
-      item_name,
-      description,
-      image_url,
-      unit,
-      target_price
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT(challenge_date) DO UPDATE SET
-      item_code = excluded.item_code,
-      item_name = excluded.item_name,
-      description = excluded.description,
-      image_url = excluded.image_url,
-      unit = excluded.unit,
-      target_price = excluded.target_price`
-  )
-    .bind(
+  const challenges = [];
+  for (const rawItem of rawItems) {
+    const enriched = await enrichItem(rawItem.itemCode);
+    const itemName = enriched?.name ?? rawItem.itemName;
+    const description = enriched?.description ?? rawItem.description;
+    const imageUrl = `https://m.pricez.co.il/ProductPictures/200x/${rawItem.itemCode}.jpg`;
+
+    challenges.push({
       challengeDate,
-      rawItem.itemCode,
+      itemCode: rawItem.itemCode,
       itemName,
       description,
       imageUrl,
-      rawItem.unit,
-      rawItem.price
-    )
-    .run();
+      unit: rawItem.unit,
+      targetPrice: rawItem.price,
+    });
+  }
+
+  if (dryRun) {
+    console.log(`[scrape] Dry run — skipping DB insert`);
+    return { count: challenges.length, items: challenges };
+  }
+
+  console.log(`[scrape] Inserting ${challenges.length} items into DB...`);
+  let inserted = 0;
+  for (const c of challenges) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO daily_challenges (
+          challenge_date, item_code, item_name, description, image_url, unit, target_price
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(challenge_date, item_code) DO NOTHING`
+      )
+        .bind(
+          c.challengeDate,
+          c.itemCode,
+          c.itemName,
+          c.description,
+          c.imageUrl,
+          c.unit,
+          c.targetPrice
+        )
+        .run();
+      inserted++;
+    } catch (err) {
+      console.log(`[scrape] Failed to insert item ${c.itemCode}: ${err instanceof Error ? err.message : err}`);
+    }
+  }
+
+  console.log(`[scrape] DB insert complete: ${inserted}/${challenges.length} items inserted`);
+  return { date: challengeDate, inserted, total: challenges.length, items: challenges };
 }
 
-async function fetchRandomItem(): Promise<RawItem> {
-  let lastError: Error | null = null;
+/**
+ * Fetch `count` unique random items from Shufersal price XMLs.
+ * Tries multiple pages/gz files to collect enough unique items.
+ */
+async function fetchRandomItems(count: number): Promise<RawItem[]> {
+  const seen = new Set<string>();
+  const result: RawItem[] = [];
 
-  for (let attempt = 0; attempt < MAX_PAGE_ATTEMPTS; attempt += 1) {
+  for (let attempt = 0; attempt < MAX_PAGE_ATTEMPTS * 3 && result.length < count; attempt++) {
     try {
       const page = RANDOM_PAGES[Math.floor(Math.random() * RANDOM_PAGES.length)];
       const updateUrl = `${UPDATE_CATEGORY_URL}${page}`;
+      console.log(`[scrape] Attempt ${attempt + 1}: fetching update page ${page}`);
+
       const html = await fetchText(updateUrl);
       const gzUrl = pickRandomGzLink(html);
 
@@ -104,20 +158,38 @@ async function fetchRandomItem(): Promise<RawItem> {
         throw new Error("No gz links found on update page.");
       }
 
+      console.log(`[scrape] Found gz link: ${gzUrl}`);
       const xmlText = await fetchGzipXml(gzUrl);
       const items = parseItemsFromXml(xmlText);
+      console.log(`[scrape] Parsed ${items.length} items from XML`);
 
       if (items.length === 0) {
         throw new Error("No priced items found in XML.");
       }
 
-      return items[Math.floor(Math.random() * items.length)];
+      // Shuffle and pick unique items we haven't seen yet
+      const shuffled = items.sort(() => Math.random() - 0.5);
+      for (const item of shuffled) {
+        if (result.length >= count) break;
+        if (!seen.has(item.itemCode)) {
+          seen.add(item.itemCode);
+          result.push(item);
+        }
+      }
+
+      console.log(`[scrape] Collected ${result.length}/${count} unique items so far`);
     } catch (error) {
-      lastError = error instanceof Error ? error : new Error(String(error));
+      console.log(
+        `[scrape] Attempt ${attempt + 1} failed: ${error instanceof Error ? error.message : error}`
+      );
     }
   }
 
-  throw lastError ?? new Error("Unable to fetch daily item.");
+  if (result.length === 0) {
+    throw new Error("Unable to fetch any items.");
+  }
+
+  return result;
 }
 
 async function fetchText(url: string): Promise<string> {
@@ -252,35 +324,99 @@ function getTagValue(block: string, tagName: string): string | null {
 }
 
 async function enrichItem(itemCode: string): Promise<EnrichedItem | null> {
-  const url = `${SEARCH_URL}?q=${encodeURIComponent(itemCode)}&limit=1`;
-  const response = await fetch(url, {
-    headers: {
-      accept: "application/json",
-    },
-  });
+  // Try scraping the Shufersal product page directly
+  try {
+    const productUrl = `https://www.shufersal.co.il/online/he/A/A-${itemCode}`;
+    console.log(`[enrich] Trying product page: ${productUrl}`);
 
-  if (!response.ok) {
-    return null;
+    const response = await fetch(productUrl, {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        accept: "text/html",
+      },
+      redirect: "follow",
+    });
+
+    if (response.ok) {
+      const html = await response.text();
+
+      const imageMatch = html.match(
+        /(?:og:image|product-image|mainImage)["']\s*content=["']([^"']+)["']|<img[^>]+src=["']([^"']+)["'][^>]*class=["'][^"']*(?:product|main)[^"']*["']/i
+      );
+      const imageUrl = imageMatch?.[1] ?? imageMatch?.[2] ?? null;
+
+      const titleMatch = html.match(
+        /(?:og:title)["']\s*content=["']([^"']+)["']|<h1[^>]*>([^<]+)<\/h1>/i
+      );
+      const name = titleMatch?.[1] ?? titleMatch?.[2] ?? null;
+
+      const descMatch = html.match(
+        /(?:og:description)["']\s*content=["']([^"']+)["']/i
+      );
+      const description = descMatch?.[1] ?? null;
+
+      if (imageUrl || name) {
+        console.log(
+          `[enrich] Product page success: name="${name}" image=${imageUrl ? "found" : "none"}`
+        );
+        return { name, description, imageUrl };
+      }
+
+      console.log(`[enrich] Product page returned HTML but no useful data`);
+    } else {
+      console.log(`[enrich] Product page returned status ${response.status}`);
+    }
+  } catch (error) {
+    console.log(
+      `[enrich] Product page fetch failed: ${error instanceof Error ? error.message : error}`
+    );
   }
 
-  const data = (await response.json()) as {
-    results?: Array<{
-      name?: string;
-      description?: string;
-      baseProductImageLarge?: string;
-      longDescription?: string;
-    }>;
-  };
+  // Fallback: try search API
+  try {
+    const searchUrl = `https://www.shufersal.co.il/online/he/search/results?q=${encodeURIComponent(itemCode)}&limit=1`;
+    console.log(`[enrich] Trying search API: ${searchUrl}`);
 
-  const result = data?.results?.[0];
+    const response = await fetch(searchUrl, {
+      headers: {
+        accept: "application/json",
+        "user-agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      },
+    });
 
-  if (!result) {
+    if (!response.ok) {
+      console.log(`[enrich] Search API returned status ${response.status}`);
+      return null;
+    }
+
+    const data = (await response.json()) as {
+      results?: Array<{
+        name?: string;
+        description?: string;
+        baseProductImageLarge?: string;
+        longDescription?: string;
+      }>;
+    };
+
+    const result = data?.results?.[0];
+
+    if (!result) {
+      console.log(`[enrich] Search API returned no results`);
+      return null;
+    }
+
+    console.log(`[enrich] Search API success: name="${result.name}"`);
+    return {
+      name: result.name ?? null,
+      description: result.description ?? result.longDescription ?? null,
+      imageUrl: result.baseProductImageLarge ?? null,
+    };
+  } catch (error) {
+    console.log(
+      `[enrich] Search API failed: ${error instanceof Error ? error.message : error}`
+    );
     return null;
   }
-
-  return {
-    name: result.name ?? null,
-    description: result.description ?? result.longDescription ?? null,
-    imageUrl: result.baseProductImageLarge ?? null,
-  };
 }

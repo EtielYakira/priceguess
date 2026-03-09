@@ -1,0 +1,53 @@
+---
+// Shared footer with site navigation links for all pages
+import strings from "../i18n/he.json";
+const f = strings.footer;
+---
+
+<div class="mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 pb-6 pt-10 sm:px-6">
+  <!-- Site Navigation -->
+  <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-white/70">
+    <a href="/" class="transition-colors hover:text-white">🏠 {f.home}</a>
+    <span class="text-white/30">|</span>
+    <a href="/about" class="transition-colors hover:text-white">{f.about}</a>
+    <span class="text-white/30">|</span>
+    <a href="/how-to-play" class="transition-colors hover:text-white">{f.howToPlay}</a>
+    <span class="text-white/30">|</span>
+    <a href="/faq" class="transition-colors hover:text-white">{f.faq}</a>
+    <span class="text-white/30">|</span>
+    <a href="/tips" class="transition-colors hover:text-white">{f.tips}</a>
+    <span class="text-white/30">|</span>
+    <a href="/leaderboard" class="transition-colors hover:text-white">🏆 {f.leaderboard}</a>
+    <span class="text-white/30">|</span>
+    <a href="/1v1" class="transition-colors hover:text-white">⚔️ {f.oneVsOne}</a>
+    <span class="text-white/30">|</span>
+    <a href="/archive" class="transition-colors hover:text-white">📚 {f.archive}</a>
+  </nav>
+
+  <!-- Legal Links -->
+  <div class="flex items-center gap-3 text-[11px] text-white/50">
+    <a href="/privacy" class="transition-colors hover:text-white/80">{f.privacy}</a>
+    <span class="text-white/20">|</span>
+    <a href="/terms" class="transition-colors hover:text-white/80">{f.terms}</a>
+  </div>
+
+  <!-- Feedback + Buy me a coffee -->
+  <div class="flex flex-wrap items-center justify-center gap-3">
+    <a
+      href="mailto:ithielyakira@gmail.com?subject=PriceGuess Israel - Feedback"
+      class="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-xs font-medium text-white/80 backdrop-blur transition-all duration-300 hover:bg-white/20 hover:text-white hover:scale-105"
+    >
+      🐛 {f.feedback}
+    </a>
+    <a
+      href="https://buymeacoffee.com/etiel"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="inline-flex items-center gap-2 rounded-full bg-white/90 dark:bg-slate-800/90 px-5 py-2.5 text-sm font-medium text-blue-700 dark:text-blue-400 shadow-md backdrop-blur transition-all duration-300 hover:bg-white dark:hover:bg-slate-800 hover:shadow-lg hover:scale-105"
+    >
+      🍬 {f.buyCandy}
+    </a>
+  </div>
+
+  <p class="text-[10px] text-white/30">{f.copyright}</p>
+</div>

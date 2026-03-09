@@ -1,0 +1,123 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="אודות | נחש את המחיר! - PriceGuess Israel" description="הכירו את נחש את המחיר - משחק יומי ישראלי שבו מנחשים מחירי מוצרים מהסופר. משחק חינמי, כיפי ומאתגר!" maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-8">
+    <!-- Hero -->
+    <div class="flex flex-col items-center gap-3 text-center">
+      <span class="text-5xl" style="animation: wiggle 2s ease-in-out infinite;">🏷️</span>
+      <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 sm:text-4xl">אודות נחש את המחיר!</h1>
+      <p class="max-w-lg text-sm text-slate-500 dark:text-slate-400">
+        המשחק היומי הישראלי שבודק כמה אתם באמת מכירים את המחירים בסופר
+      </p>
+    </div>
+
+    <!-- What is it -->
+    <section class="card-themed rounded-3xl p-6 sm:p-8">
+      <h2 class="mb-4 text-xl font-bold text-blue-600 dark:text-blue-400">🛒 מה זה נחש את המחיר?</h2>
+      <p class="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        נחש את המחיר הוא משחק יומי חינמי בהשראת Wordle, אבל במקום מילים — מנחשים מחירים! כל יום אנחנו מציגים מוצר אמיתי מהסופרמרקט (שופרסל), ויש לכם 6 ניסיונות לנחש את המחיר המדויק שלו.
+      </p>
+      <p class="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        אחרי כל ניחוש, תקבלו רמז — האם המחיר האמיתי גבוה יותר או נמוך יותר, וכמה קרובים הייתם. הצבעים עוזרים להבין את המרחק: אדום זה רחוק, צהוב זה קרוב, וירוק — מדויק!
+      </p>
+      <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        המשחק מתעדכן כל יום עם מוצר חדש, אז תמיד יש סיבה לחזור ולנסות שוב. זה דרך מצוינת לבדוק כמה אתם מכירים את המחירים בסופר, ואולי גם ללמוד משהו חדש על יוקר המחיה בישראל.
+      </p>
+    </section>
+
+    <!-- Game modes -->
+    <section class="card-themed rounded-3xl p-6 sm:p-8">
+      <h2 class="mb-4 text-xl font-bold text-blue-600 dark:text-blue-400">🎮 מצבי משחק</h2>
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-blue-50 dark:bg-blue-900/20 p-4">
+          <h3 class="mb-1 text-base font-bold text-slate-900 dark:text-slate-100">🛒 אתגר יומי (סולו)</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            כל יום מוצר חדש. יש לכם 6 ניסיונות לנחש את המחיר. שתפו את התוצאה עם חברים וראו מי טוב יותר! המוצרים מתחלפים כל יום בחצות, אז כולם מנחשים את אותו המוצר באותו היום — בדיוק כמו Wordle.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-amber-50 dark:bg-amber-900/20 p-4">
+          <h3 class="mb-1 text-base font-bold text-slate-900 dark:text-slate-100">⚔️ מצב 1v1</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            שחקו בזמן אמת נגד חבר, שחקן אקראי, או בוט! אפשר לבחור בין כמה סגנונות: סיבוב קלאסי אחד, Best of 3, Best of 5 ואפילו מצב "התאם תמונה" שבו מנסים לזהות איזה מוצר מתאים למחיר שמוצג. המשחק מתנהל בזמן אמת דרך WebSocket — כך שההתרגשות מובטחת.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-purple-50 dark:bg-purple-900/20 p-4">
+          <h3 class="mb-1 text-base font-bold text-slate-900 dark:text-slate-100">🏆 משחק מדורג</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-400">
+            למי שרוצה אתגר רציני! שחקו במצב מדורג, צברו נקודות דירוג ועלו בדרגות — מברונזה ועד יהלום. כל ניצחון מוסיף נקודות וכל הפסד מוריד, אז כל משחק חשוב. הטובים ביותר מופיעים בטבלת המובילים הגלובלית.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="card-themed rounded-3xl p-6 sm:p-8">
+      <h2 class="mb-4 text-xl font-bold text-blue-600 dark:text-blue-400">⚙️ איך זה עובד?</h2>
+      <p class="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        המוצרים והמחירים נאספים ישירות מאתר שופרסל — כלומר המחירים הם אמיתיים ועדכניים. כל יום בחצות, מוצר חדש נבחר אוטומטית ומוגש לכם כאתגר.
+      </p>
+      <p class="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        האתר בנוי על טכנולוגיות מודרניות: Astro לצד שרת, React לממשק המשחק, ו-Cloudflare Workers + D1 Database לביצועים מהירים ואמינים. המשחקים ב-1v1 רצים על Durable Objects — טכנולוגיה שמאפשרת חיבורים בזמן אמת מכל מקום בעולם.
+      </p>
+      <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        המשחק פותח כפרויקט עצמאי על ידי מפתח ישראלי, עם אהבה לטכנולוגיה ולקניות בסופר. אם אתם נהנים מהמשחק, שתפו אותו עם חברים — ככה אנחנו גדלים!
+      </p>
+    </section>
+
+    <!-- Why play -->
+    <section class="card-themed rounded-3xl p-6 sm:p-8">
+      <h2 class="mb-4 text-xl font-bold text-blue-600 dark:text-blue-400">🤔 למה לשחק?</h2>
+      <ul class="space-y-3 text-sm text-slate-700 dark:text-slate-300">
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 text-blue-500">✦</span>
+          <span><strong>בדקו את הידע שלכם</strong> — כמה טוב אתם מכירים את המחירים בסופר? רוב האנשים מופתעים כשהם מגלים כמה הם לא יודעים.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 text-blue-500">✦</span>
+          <span><strong>למדו מחירים אמיתיים</strong> — עם הזמן תפתחו אינטואיציה טובה יותר למחירי מוצרים, מה שיכול לעזור לכם להיות צרכנים חכמים יותר.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 text-blue-500">✦</span>
+          <span><strong>התחרו עם חברים</strong> — מצב ה-1v1 מאפשר לכם לאתגר חברים ולגלות מי באמת מומחה המחירים בחבורה.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 text-blue-500">✦</span>
+          <span><strong>חינמי לגמרי</strong> — ללא הורדה, ללא הרשמה (אופציונלית), ללא תשלומים. פשוט נכנסים ומשחקים.</span>
+        </li>
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 text-blue-500">✦</span>
+          <span><strong>כל יום אתגר חדש</strong> — כמו Wordle, כל יום מוצר אחר. קצר, ממכר, ותמיד מפתיע.</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Contact -->
+    <section class="card-themed rounded-3xl p-6 sm:p-8">
+      <h2 class="mb-4 text-xl font-bold text-blue-600 dark:text-blue-400">📬 יצירת קשר</h2>
+      <p class="mb-3 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        יש לכם הצעה, רעיון, או באג שמצאתם? נשמח לשמוע! אפשר ליצור קשר דרך GitHub או לשלוח הודעה.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="https://github.com/EtielYakira" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-slate-800 hover:shadow-md">
+          GitHub
+        </a>
+        <a href="https://buymeacoffee.com/etiel" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-amber-600 hover:shadow-md">
+          🍬 תמכו בפרויקט
+        </a>
+      </div>
+    </section>
+
+    <!-- Ad unit -->
+    <div class="flex justify-center">
+      <ins class="adsbygoogle"
+        style="display:block"
+        data-ad-client="ca-pub-5205763574136123"
+        data-ad-slot="auto"
+        data-ad-format="auto"
+        data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </article>
+</BaseLayout>

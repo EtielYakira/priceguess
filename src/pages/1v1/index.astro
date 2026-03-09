@@ -1,0 +1,253 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getSessionUser } from "../../lib/auth";
+
+const runtime = Astro.locals.runtime as
+  | { env?: { SESSION_SECRET?: string; DB?: D1Database } }
+  | undefined;
+
+const sessionUser = await getSessionUser(Astro.request, runtime?.env);
+---
+
+<BaseLayout title="1v1 מצב | נחש את המחיר!" description="שחקו 1v1 בזמן אמת נגד חברים או שחקנים אקראיים בנחש את המחיר! קלאסי, Best of 3, Best of 5 והתאם תמונה." maxWidth="max-w-3xl">
+  <div class="flex flex-col items-center gap-8">
+    <div class="animate-float-in flex flex-col items-center gap-4 text-center">
+      <div class="flex items-center gap-3">
+        <svg class="h-10 w-10 text-blue-600 dark:text-blue-400" style="animation: wiggle 2s ease-in-out infinite;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 00-3-3.87"/>
+          <path d="M16 3.13a4 4 0 010 7.75"/>
+        </svg>
+        <h1 class="text-4xl font-bold text-slate-900 dark:text-slate-100">מצב 1v1</h1>
+      </div>
+      <p class="max-w-md text-sm text-slate-500 dark:text-slate-400">
+        התחרו מול חבר או שחקן אקראי! מי ינחש את המחיר ראשון?
+      </p>
+    </div>
+
+    <div class="flex w-full max-w-md flex-col gap-4" style="animation: float-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s both;">
+      <!-- Friend Room -->
+      <button
+        id="btn-friend"
+        class="group relative overflow-hidden rounded-3xl card-themed p-6 text-center transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98]"
+        style="border: 3px solid transparent; background-image: linear-gradient(var(--color-bg-card, white), var(--color-bg-card, white)), linear-gradient(135deg, #2563eb, #60a5fa); background-origin: border-box; background-clip: padding-box, border-box;"
+      >
+        <div class="flex flex-col items-center gap-3">
+          <svg class="h-12 w-12 text-blue-600 dark:text-blue-400 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
+          </svg>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">שחק עם חבר</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">צור חדר ושתף את הקישור</p>
+        </div>
+      </button>
+
+      <!-- Random Match -->
+      <button
+        id="btn-random"
+        class="group relative overflow-hidden rounded-3xl card-themed p-6 text-center transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98]"
+        style="border: 3px solid transparent; background-image: linear-gradient(var(--color-bg-card, white), var(--color-bg-card, white)), linear-gradient(135deg, #60a5fa, #2563eb); background-origin: border-box; background-clip: padding-box, border-box;"
+      >
+        <div class="flex flex-col items-center gap-3">
+          <svg class="h-12 w-12 text-blue-500 dark:text-blue-400 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="8" r="1.5" fill="currentColor"/>
+            <circle cx="8" cy="16" r="1.5" fill="currentColor"/>
+            <circle cx="16" cy="16" r="1.5" fill="currentColor"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">שחקן אקראי</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">מצא יריב ושחק עכשיו</p>
+        </div>
+      </button>
+
+      <!-- Ranked Match -->
+      <button
+        id="btn-ranked"
+        class="group relative overflow-hidden rounded-3xl card-themed p-6 text-center transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98]"
+        style="border: 3px solid transparent; background-image: linear-gradient(var(--color-bg-card, white), var(--color-bg-card, white)), linear-gradient(135deg, #f59e0b, #2563eb); background-origin: border-box; background-clip: padding-box, border-box;"
+      >
+        <div class="flex flex-col items-center gap-3">
+          <span class="text-4xl transition-transform group-hover:scale-110">🏆</span>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">משחק מדורג</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">שחק, צבור נקודות ועלה בדרגה!</p>
+          {!sessionUser && (
+            <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">דורש התחברות עם Google</span>
+          )}
+        </div>
+      </button>
+    </div>
+
+    <!-- Variant Picker Modal -->
+    <div id="variant-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 px-6 backdrop-blur-md">
+      <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-800 p-6 shadow-2xl" style="animation: float-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;">
+        <h3 class="mb-1 text-center text-xl font-bold text-slate-900 dark:text-slate-100">בחר סוג משחק</h3>
+        <p class="mb-5 text-center text-xs text-slate-400" id="variant-mode-label"></p>
+
+        <div class="flex flex-col gap-3">
+          <button data-variant="classic" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 hover:shadow-md active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-lg text-white shadow-md">🎯</span>
+            <div>
+              <p class="text-sm font-bold text-slate-800 dark:text-slate-200">קלאסי</p>
+              <p class="text-xs text-slate-400">סיבוב אחד, 6 ניחושים</p>
+            </div>
+          </button>
+
+          <button data-variant="best_of_3" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/40 hover:shadow-md active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-lg text-white shadow-md">🏅</span>
+            <div>
+              <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Best of 3</p>
+              <p class="text-xs text-slate-400">ראשון ל-2 ניצחונות</p>
+            </div>
+          </button>
+
+          <button data-variant="best_of_5" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 hover:shadow-md active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 text-lg text-white shadow-md">🏅</span>
+            <div>
+              <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Best of 5</p>
+              <p class="text-xs text-slate-400">ראשון ל-3 ניצחונות</p>
+            </div>
+          </button>
+
+          <button data-variant="picture_match" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/40 hover:shadow-md active:scale-[0.98]">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 text-lg text-white shadow-md">🖼️</span>
+            <div>
+              <p class="text-sm font-bold text-slate-800 dark:text-slate-200">התאם תמונה</p>
+              <p class="text-xs text-slate-400">10 סיבובים - התאם מחיר לתמונה</p>
+            </div>
+          </button>
+        </div>
+
+        <button id="variant-cancel" class="mt-4 w-full rounded-2xl border-2 border-slate-200 dark:border-slate-600 px-4 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98]">
+          ביטול
+        </button>
+      </div>
+    </div>
+
+    <!-- Login prompt for ranked -->
+    <div id="login-prompt" class="hidden w-full max-w-md rounded-3xl card-themed p-6 text-center">
+      <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-4">כדי לשחק במצב מדורג, יש להתחבר עם Google</p>
+      <button
+        id="btn-login-for-ranked"
+        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24">
+          <path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+          <path fill="#fff" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+          <path fill="#fff" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#fff" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+        </svg>
+        התחבר עם Google
+      </button>
+    </div>
+
+    <!-- Loading indicator -->
+    <div id="loading" class="hidden flex-col items-center gap-3">
+      <div class="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400"></div>
+      <p class="text-sm font-medium text-slate-500 dark:text-slate-400">יוצר חדר...</p>
+    </div>
+  </div>
+
+  <script define:vars={{ isLoggedIn: !!sessionUser }}>
+    const btnFriend = document.getElementById("btn-friend");
+    const btnRandom = document.getElementById("btn-random");
+    const btnRanked = document.getElementById("btn-ranked");
+    const loading = document.getElementById("loading");
+    const loginPrompt = document.getElementById("login-prompt");
+    const btnLoginForRanked = document.getElementById("btn-login-for-ranked");
+    const variantModal = document.getElementById("variant-modal");
+    const variantModeLabel = document.getElementById("variant-mode-label");
+    const variantCancel = document.getElementById("variant-cancel");
+    const variantBtns = document.querySelectorAll(".variant-btn");
+
+    let pendingEndpoint = "";
+    const modeLabels = {
+      friend: "שחק עם חבר",
+      random: "שחקן אקראי",
+      ranked: "משחק מדורג",
+    };
+
+    function disableAll() {
+      btnFriend?.setAttribute("disabled", "true");
+      btnRandom?.setAttribute("disabled", "true");
+      btnRanked?.setAttribute("disabled", "true");
+      loading?.classList.remove("hidden");
+      loading?.classList.add("flex");
+    }
+
+    function enableAll() {
+      btnFriend?.removeAttribute("disabled");
+      btnRandom?.removeAttribute("disabled");
+      btnRanked?.removeAttribute("disabled");
+      loading?.classList.add("hidden");
+      loading?.classList.remove("flex");
+    }
+
+    function showVariantPicker(mode, baseEndpoint) {
+      pendingEndpoint = baseEndpoint;
+      if (variantModeLabel) variantModeLabel.textContent = modeLabels[mode] || "";
+      variantModal?.classList.remove("hidden");
+      variantModal?.classList.add("flex");
+    }
+
+    function hideVariantPicker() {
+      variantModal?.classList.add("hidden");
+      variantModal?.classList.remove("flex");
+      pendingEndpoint = "";
+    }
+
+    async function createRoom(endpoint) {
+      hideVariantPicker();
+      disableAll();
+      try {
+        const resp = await fetch(endpoint, { method: "POST" });
+        if (!resp.ok) throw new Error("Failed");
+        const data = await resp.json();
+        window.location.href = `/1v1/${data.roomId}`;
+      } catch {
+        alert("שגיאה ביצירת החדר. נסו שוב.");
+        enableAll();
+      }
+    }
+
+    btnFriend?.addEventListener("click", () => {
+      showVariantPicker("friend", "/api/1v1/create-room");
+    });
+
+    btnRandom?.addEventListener("click", () => {
+      showVariantPicker("random", "/api/1v1/matchmake");
+    });
+
+    btnRanked?.addEventListener("click", () => {
+      if (!isLoggedIn) {
+        loginPrompt?.classList.remove("hidden");
+        return;
+      }
+      showVariantPicker("ranked", "/api/1v1/matchmake?type=ranked");
+    });
+
+    variantBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const variant = btn.getAttribute("data-variant");
+        if (!pendingEndpoint || !variant) return;
+        const sep = pendingEndpoint.includes("?") ? "&" : "?";
+        createRoom(`${pendingEndpoint}${sep}variant=${variant}`);
+      });
+    });
+
+    variantCancel?.addEventListener("click", hideVariantPicker);
+    variantModal?.addEventListener("click", (e) => {
+      if (e.target === variantModal) hideVariantPicker();
+    });
+
+    btnLoginForRanked?.addEventListener("click", () => {
+      const anonId = localStorage.getItem("priceguess_player_id");
+      if (anonId) {
+        document.cookie = `priceguess_anon_id=${anonId}; path=/; max-age=300; SameSite=Lax`;
+      }
+      window.location.href = "/api/auth/login";
+    });
+  </script>
+</BaseLayout>

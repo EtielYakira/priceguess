@@ -16,12 +16,14 @@ export type UserIdentity = {
 export async function getTodayChallenge(
   db: D1Database
 ): Promise<DailyChallenge | null> {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
   const result = await db
     .prepare(
       `SELECT challenge_date, item_name, description, image_url, unit, target_price
        FROM daily_challenges
-       WHERE challenge_date = ?`
+       WHERE challenge_date = ?
+       ORDER BY id ASC
+       LIMIT 1`
     )
     .bind(today)
     .first();

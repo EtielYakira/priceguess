@@ -1,0 +1,113 @@
+---
+import "../styles/global.css";
+import LoginButton from "../components/LoginButton";
+import ThemeToggle from "../components/ThemeToggle";
+import SiteFooter from "../components/SiteFooter.astro";
+import { getSessionUser, getUserProfile } from "../lib/auth";
+import strings from "../i18n/he.json";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Hide the default site header (for pages with custom headers like 1v1 room) */
+  hideHeader?: boolean;
+  /** Hide footer */
+  hideFooter?: boolean;
+  /** Max width class for main content */
+  maxWidth?: string;
+}
+
+const {
+  title,
+  description = strings.site.description,
+  hideHeader = false,
+  hideFooter = false,
+  maxWidth = "max-w-5xl",
+} = Astro.props;
+
+const runtime = Astro.locals.runtime as
+  | { env?: { DB?: D1Database; SESSION_SECRET?: string } }
+  | undefined;
+const db = runtime?.env?.DB;
+
+const sessionUser = await getSessionUser(Astro.request, runtime?.env);
+let userProfile = null;
+if (sessionUser && db) {
+  userProfile = await getUserProfile(db, sessionUser.id);
+}
+---
+
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="google-adsense-account" content="ca-pub-5205763574136123">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5205763574136123" crossorigin="anonymous"></script>
+    <!-- Anti-FOUC: apply dark mode before paint -->
+    <script is:inline>
+      (function() {
+        var t = localStorage.getItem('priceguess-theme');
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col">
+    {!hideHeader && (
+      <header class="bg-header-gradient px-4 py-4 text-white shadow-lg sm:px-6">
+        <div class={`mx-auto flex items-center justify-between gap-2 ${maxWidth}`}>
+          <a href="/" class="flex items-center gap-2 sm:gap-3 animate-float-in">
+            <img src="/logo.svg" alt="PriceGuess" class="h-10 w-10 sm:h-12 sm:w-12" onerror="this.style.display='none'" />
+            <span class="text-xl font-bold sm:text-2xl title-gradient">{strings.site.title}</span>
+          </a>
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <ThemeToggle client:load />
+            <a
+              href="/leaderboard"
+              class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur transition-all duration-300 hover:bg-white/30 hover:scale-110"
+              title={strings.footer.leaderboard}
+            >
+              🏆
+            </a>
+            <a
+              href="/1v1"
+              class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur transition-all duration-300 hover:bg-white/30 hover:scale-110"
+              title="1v1"
+            >
+              ⚔️
+            </a>
+            <LoginButton
+              client:load
+              user={userProfile ? {
+                id: userProfile.id,
+                username: userProfile.username,
+                displayName: userProfile.displayName,
+                picture: userProfile.picture,
+                ratingPoints: userProfile.ratingPoints,
+                tier: userProfile.tier,
+                wins: userProfile.wins,
+                losses: userProfile.losses,
+              } : null}
+            />
+          </div>
+        </div>
+      </header>
+    )}
+
+    <main class={`bg-page mx-auto flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12 ${maxWidth}`}>
+      <slot />
+    </main>
+
+    {!hideFooter && (
+      <footer class="bg-footer-gradient">
+        <SiteFooter />
+      </footer>
+    )}
+  </body>
+</html>
