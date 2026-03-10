@@ -1457,8 +1457,8 @@ Cyclic references cannot be safely serialized for client-side usage. Please remo
   return serialized;
 }
 function convertToSerializedForm(value, metadata = {}, parents = /* @__PURE__ */ new WeakSet()) {
-  const tag = Object.prototype.toString.call(value);
-  switch (tag) {
+  const tag2 = Object.prototype.toString.call(value);
+  switch (tag2) {
     case "[object Date]": {
       return [PROP_TYPE.Date, value.toISOString()];
     }
@@ -3085,10 +3085,10 @@ ${serializeProps(
     }
   };
 }
-function sanitizeElementName(tag) {
+function sanitizeElementName(tag2) {
   const unsafe = /[&<>'"\s]+/;
-  if (!unsafe.test(tag)) return tag;
-  return tag.trim().split(unsafe)[0].trim();
+  if (!unsafe.test(tag2)) return tag2;
+  return tag2.trim().split(unsafe)[0].trim();
 }
 async function renderFragmentComponent(result, slots = {}) {
   const children = await renderSlotToString(result, slots?.default);
@@ -3346,15 +3346,15 @@ Did you forget to import the component or is it possible there is a typo?`);
   }
   return markHTMLString(`${vnode}`);
 }
-async function renderElement(result, tag, { children, ...props }) {
+async function renderElement(result, tag2, { children, ...props }) {
   return markHTMLString(
-    `<${tag}${spreadAttributes(props)}${markHTMLString(
-      (children == null || children == "") && voidElementNames.test(tag) ? `/>` : `>${children == null ? "" : await renderJSX(result, prerenderElementChildren(tag, children))}</${tag}>`
+    `<${tag2}${spreadAttributes(props)}${markHTMLString(
+      (children == null || children == "") && voidElementNames.test(tag2) ? `/>` : `>${children == null ? "" : await renderJSX(result, prerenderElementChildren(tag2, children))}</${tag2}>`
     )}`
   );
 }
-function prerenderElementChildren(tag, children) {
-  if (typeof children === "string" && (tag === "style" || tag === "script")) {
+function prerenderElementChildren(tag2, children) {
+  if (typeof children === "string" && (tag2 === "style" || tag2 === "script")) {
     return markHTMLString(children);
   } else {
     return children;
@@ -9358,8 +9358,8 @@ function requireReactDomServerLegacy_browser_production() {
     return "" + prefix2 + ("s" === s2 ? "\\73 " : "\\53 ") + suffix2;
   }
   __name(styleReplacer, "styleReplacer");
-  function pushSelfClosing(target, props, tag) {
-    target.push(startChunkForTag(tag));
+  function pushSelfClosing(target, props, tag2) {
+    target.push(startChunkForTag(tag2));
     for (var propKey in props)
       if (hasOwnProperty.call(props, propKey)) {
         var propValue = props[propKey];
@@ -9367,7 +9367,7 @@ function requireReactDomServerLegacy_browser_production() {
           switch (propKey) {
             case "children":
             case "dangerouslySetInnerHTML":
-              throw Error(formatProdErrorMessage(399, tag));
+              throw Error(formatProdErrorMessage(399, tag2));
             default:
               pushAttribute(target, propKey, propValue);
           }
@@ -9427,16 +9427,16 @@ function requireReactDomServerLegacy_browser_production() {
     return null;
   }
   __name(pushScriptImpl, "pushScriptImpl");
-  function pushStartSingletonElement(target, props, tag) {
-    target.push(startChunkForTag(tag));
-    var innerHTML = tag = null, propKey;
+  function pushStartSingletonElement(target, props, tag2) {
+    target.push(startChunkForTag(tag2));
+    var innerHTML = tag2 = null, propKey;
     for (propKey in props)
       if (hasOwnProperty.call(props, propKey)) {
         var propValue = props[propKey];
         if (null != propValue)
           switch (propKey) {
             case "children":
-              tag = propValue;
+              tag2 = propValue;
               break;
             case "dangerouslySetInnerHTML":
               innerHTML = propValue;
@@ -9446,20 +9446,20 @@ function requireReactDomServerLegacy_browser_production() {
           }
       }
     target.push(">");
-    pushInnerHTML(target, innerHTML, tag);
-    return tag;
+    pushInnerHTML(target, innerHTML, tag2);
+    return tag2;
   }
   __name(pushStartSingletonElement, "pushStartSingletonElement");
-  function pushStartGenericElement(target, props, tag) {
-    target.push(startChunkForTag(tag));
-    var innerHTML = tag = null, propKey;
+  function pushStartGenericElement(target, props, tag2) {
+    target.push(startChunkForTag(tag2));
+    var innerHTML = tag2 = null, propKey;
     for (propKey in props)
       if (hasOwnProperty.call(props, propKey)) {
         var propValue = props[propKey];
         if (null != propValue)
           switch (propKey) {
             case "children":
-              tag = propValue;
+              tag2 = propValue;
               break;
             case "dangerouslySetInnerHTML":
               innerHTML = propValue;
@@ -9469,18 +9469,18 @@ function requireReactDomServerLegacy_browser_production() {
           }
       }
     target.push(">");
-    pushInnerHTML(target, innerHTML, tag);
-    return "string" === typeof tag ? (target.push(escapeTextForBrowser(tag)), null) : tag;
+    pushInnerHTML(target, innerHTML, tag2);
+    return "string" === typeof tag2 ? (target.push(escapeTextForBrowser(tag2)), null) : tag2;
   }
   __name(pushStartGenericElement, "pushStartGenericElement");
   var VALID_TAG_REGEX = /^[a-zA-Z][a-zA-Z:_\.\-\d]*$/, validatedTagCache = /* @__PURE__ */ new Map();
-  function startChunkForTag(tag) {
-    var tagStartChunk = validatedTagCache.get(tag);
+  function startChunkForTag(tag2) {
+    var tagStartChunk = validatedTagCache.get(tag2);
     if (void 0 === tagStartChunk) {
-      if (!VALID_TAG_REGEX.test(tag))
-        throw Error(formatProdErrorMessage(65, tag));
-      tagStartChunk = "<" + tag;
-      validatedTagCache.set(tag, tagStartChunk);
+      if (!VALID_TAG_REGEX.test(tag2))
+        throw Error(formatProdErrorMessage(65, tag2));
+      tagStartChunk = "<" + tag2;
+      validatedTagCache.set(tag2, tagStartChunk);
     }
     return tagStartChunk;
   }
@@ -10237,9 +10237,9 @@ function requireReactDomServerLegacy_browser_production() {
   }
   __name(pushStartInstance, "pushStartInstance");
   var endTagCache = /* @__PURE__ */ new Map();
-  function endChunkForTag(tag) {
-    var chunk = endTagCache.get(tag);
-    void 0 === chunk && (chunk = "</" + tag + ">", endTagCache.set(tag, chunk));
+  function endChunkForTag(tag2) {
+    var chunk = endTagCache.get(tag2);
+    void 0 === chunk && (chunk = "</" + tag2 + ">", endTagCache.set(tag2, chunk));
     return chunk;
   }
   __name(endChunkForTag, "endChunkForTag");
@@ -14590,8 +14590,8 @@ function requireReactDomServer_browser_production() {
     return "" + prefix2 + ("s" === s2 ? "\\73 " : "\\53 ") + suffix2;
   }
   __name(styleReplacer, "styleReplacer");
-  function pushSelfClosing(target, props, tag) {
-    target.push(startChunkForTag(tag));
+  function pushSelfClosing(target, props, tag2) {
+    target.push(startChunkForTag(tag2));
     for (var propKey in props)
       if (hasOwnProperty.call(props, propKey)) {
         var propValue = props[propKey];
@@ -14599,7 +14599,7 @@ function requireReactDomServer_browser_production() {
           switch (propKey) {
             case "children":
             case "dangerouslySetInnerHTML":
-              throw Error(formatProdErrorMessage(399, tag));
+              throw Error(formatProdErrorMessage(399, tag2));
             default:
               pushAttribute(target, propKey, propValue);
           }
@@ -14662,16 +14662,16 @@ function requireReactDomServer_browser_production() {
     return null;
   }
   __name(pushScriptImpl, "pushScriptImpl");
-  function pushStartSingletonElement(target, props, tag) {
-    target.push(startChunkForTag(tag));
-    var innerHTML = tag = null, propKey;
+  function pushStartSingletonElement(target, props, tag2) {
+    target.push(startChunkForTag(tag2));
+    var innerHTML = tag2 = null, propKey;
     for (propKey in props)
       if (hasOwnProperty.call(props, propKey)) {
         var propValue = props[propKey];
         if (null != propValue)
           switch (propKey) {
             case "children":
-              tag = propValue;
+              tag2 = propValue;
               break;
             case "dangerouslySetInnerHTML":
               innerHTML = propValue;
@@ -14681,20 +14681,20 @@ function requireReactDomServer_browser_production() {
           }
       }
     target.push(endOfStartTag);
-    pushInnerHTML(target, innerHTML, tag);
-    return tag;
+    pushInnerHTML(target, innerHTML, tag2);
+    return tag2;
   }
   __name(pushStartSingletonElement, "pushStartSingletonElement");
-  function pushStartGenericElement(target, props, tag) {
-    target.push(startChunkForTag(tag));
-    var innerHTML = tag = null, propKey;
+  function pushStartGenericElement(target, props, tag2) {
+    target.push(startChunkForTag(tag2));
+    var innerHTML = tag2 = null, propKey;
     for (propKey in props)
       if (hasOwnProperty.call(props, propKey)) {
         var propValue = props[propKey];
         if (null != propValue)
           switch (propKey) {
             case "children":
-              tag = propValue;
+              tag2 = propValue;
               break;
             case "dangerouslySetInnerHTML":
               innerHTML = propValue;
@@ -14704,18 +14704,18 @@ function requireReactDomServer_browser_production() {
           }
       }
     target.push(endOfStartTag);
-    pushInnerHTML(target, innerHTML, tag);
-    return "string" === typeof tag ? (target.push(stringToChunk(escapeTextForBrowser(tag))), null) : tag;
+    pushInnerHTML(target, innerHTML, tag2);
+    return "string" === typeof tag2 ? (target.push(stringToChunk(escapeTextForBrowser(tag2))), null) : tag2;
   }
   __name(pushStartGenericElement, "pushStartGenericElement");
   var leadingNewline = stringToPrecomputedChunk("\n"), VALID_TAG_REGEX = /^[a-zA-Z][a-zA-Z:_\.\-\d]*$/, validatedTagCache = /* @__PURE__ */ new Map();
-  function startChunkForTag(tag) {
-    var tagStartChunk = validatedTagCache.get(tag);
+  function startChunkForTag(tag2) {
+    var tagStartChunk = validatedTagCache.get(tag2);
     if (void 0 === tagStartChunk) {
-      if (!VALID_TAG_REGEX.test(tag))
-        throw Error(formatProdErrorMessage(65, tag));
-      tagStartChunk = stringToPrecomputedChunk("<" + tag);
-      validatedTagCache.set(tag, tagStartChunk);
+      if (!VALID_TAG_REGEX.test(tag2))
+        throw Error(formatProdErrorMessage(65, tag2));
+      tagStartChunk = stringToPrecomputedChunk("<" + tag2);
+      validatedTagCache.set(tag2, tagStartChunk);
     }
     return tagStartChunk;
   }
@@ -15489,9 +15489,9 @@ function requireReactDomServer_browser_production() {
   }
   __name(pushStartInstance, "pushStartInstance");
   var endTagCache = /* @__PURE__ */ new Map();
-  function endChunkForTag(tag) {
-    var chunk = endTagCache.get(tag);
-    void 0 === chunk && (chunk = stringToPrecomputedChunk("</" + tag + ">"), endTagCache.set(tag, chunk));
+  function endChunkForTag(tag2) {
+    var chunk = endTagCache.get(tag2);
+    void 0 === chunk && (chunk = stringToPrecomputedChunk("</" + tag2 + ">"), endTagCache.set(tag2, chunk));
     return chunk;
   }
   __name(endChunkForTag, "endChunkForTag");
@@ -19737,7 +19737,7 @@ var init_remote_CrdlObHx = __esm({
   }
 });
 
-// dist/_worker.js/chunks/astro-designed-error-pages_DAxrvJnQ.mjs
+// dist/_worker.js/chunks/astro-designed-error-pages_CkyiG6IF.mjs
 function is_primitive(thing) {
   return Object(thing) !== thing;
 }
@@ -20219,7 +20219,7 @@ function getActionQueryString(name) {
 }
 function serializeActionResult(res) {
   if (res.error) {
-    if (Object.assign(__vite_import_meta_env__, {})?.DEV) {
+    if (Object.assign(__vite_import_meta_env__, { _: process.env._ })?.DEV) {
       actionResultErrorStack.set(res.error.stack);
     }
     let body2;
@@ -20286,7 +20286,7 @@ function deserializeActionResult(res) {
         })
       };
     }
-    if (Object.assign(__vite_import_meta_env__, {})?.PROD) {
+    if (Object.assign(__vite_import_meta_env__, { _: process.env._ })?.PROD) {
       return { error: ActionError.fromJson(json), data: void 0 };
     } else {
       const error4 = ActionError.fromJson(json);
@@ -20423,8 +20423,8 @@ async function default404Page({ pathname }) {
   );
 }
 var ImportType, E, DevalueError, object_proto_names, is_identifier, KEY_STRING, UNDEFINED, HOLE, NAN, POSITIVE_INFINITY, NEGATIVE_INFINITY, NEGATIVE_ZERO, ACTION_QUERY_PARAMS$1, ACTION_RPC_ROUTE_PATTERN, __vite_import_meta_env__, ACTION_QUERY_PARAMS, codeToStatusMap, statusToCodeMap, ActionError, ActionInputError, actionResultErrorStack, DEFAULT_404_ROUTE, default404Instance;
-var init_astro_designed_error_pages_DAxrvJnQ = __esm({
-  "dist/_worker.js/chunks/astro-designed-error-pages_DAxrvJnQ.mjs"() {
+var init_astro_designed_error_pages_CkyiG6IF = __esm({
+  "dist/_worker.js/chunks/astro-designed-error-pages_CkyiG6IF.mjs"() {
     "use strict";
     init_modules_watch_stub();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -20639,7 +20639,7 @@ var init_astro_designed_error_pages_DAxrvJnQ = __esm({
   }
 });
 
-// dist/_worker.js/chunks/index_DHF7_nBH.mjs
+// dist/_worker.js/chunks/index_ohioxGqH.mjs
 function hasContentType(contentType, expected) {
   const type = contentType.split(";")[0].toLowerCase();
   return expected.some((t2) => type === t2);
@@ -20768,7 +20768,7 @@ async function getRequestData(request) {
   }
 }
 function createEndpoint(manifest2) {
-  const page4 = /* @__PURE__ */ __name(async (result) => {
+  const page5 = /* @__PURE__ */ __name(async (result) => {
     const params = result.params;
     if (!params.name) {
       return new Response(null, {
@@ -20826,9 +20826,9 @@ function createEndpoint(manifest2) {
     }
     return renderTemplate`${renderComponent(result, "Component", Component, props, slots)}`;
   }, "page");
-  page4.isAstroComponentFactory = true;
+  page5.isAstroComponentFactory = true;
   const instance = {
-    default: page4,
+    default: page5,
     partial: true
   };
   return instance;
@@ -22664,15 +22664,15 @@ function defineMiddleware(fn) {
   return fn;
 }
 var ACTION_API_CONTEXT_SYMBOL, formContentTypes2, SERVER_ISLAND_ROUTE, SERVER_ISLAND_COMPONENT, SERVER_ISLAND_BASE_PREFIX, ROUTE404_RE, ROUTE500_RE, dist, hasRequiredDist, distExports, DELETED_EXPIRATION, DELETED_VALUE, responseSentSymbol2, identity, AstroCookie, AstroCookies, astroCookiesSymbol, VALID_PARAM_TYPES, RouteCache, Slots, suspectProtoRx, suspectConstructorRx, JsonSigRx, BASE64_PREFIX, DRIVER_NAME, memory, builtinDrivers, PERSIST_SYMBOL, DEFAULT_COOKIE_NAME, VALID_COOKIE_REGEX, unflatten2, stringify2, AstroSession, apiContextRoutesSymbol, RenderContext;
-var init_index_DHF7_nBH = __esm({
-  "dist/_worker.js/chunks/index_DHF7_nBH.mjs"() {
+var init_index_ohioxGqH = __esm({
+  "dist/_worker.js/chunks/index_ohioxGqH.mjs"() {
     "use strict";
     init_modules_watch_stub();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
     init_server_DU3kne30();
-    init_astro_designed_error_pages_DAxrvJnQ();
+    init_astro_designed_error_pages_CkyiG6IF();
     init_path_CH3auf61();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
@@ -33716,9 +33716,9 @@ var init_image_astro = __esm({
   }
 });
 
-// dist/_worker.js/chunks/challenge_CsFkjSHN.mjs
+// dist/_worker.js/chunks/challenge_9Pngv-vJ.mjs
 async function getTodayChallenge(db) {
-  const today = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const today = (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
   const result = await db.prepare(
     `SELECT challenge_date, item_name, description, image_url, unit, target_price
        FROM daily_challenges
@@ -33795,8 +33795,8 @@ function decodeJwtPayload(token) {
     return null;
   }
 }
-var init_challenge_CsFkjSHN = __esm({
-  "dist/_worker.js/chunks/challenge_CsFkjSHN.mjs"() {
+var init_challenge_9Pngv_vJ = __esm({
+  "dist/_worker.js/chunks/challenge_9Pngv-vJ.mjs"() {
     "use strict";
     init_modules_watch_stub();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
@@ -33826,7 +33826,7 @@ var init_guess_astro = __esm({
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
-    init_challenge_CsFkjSHN();
+    init_challenge_9Pngv_vJ();
     init_astro_renderers_CYz3_2aa();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
@@ -33864,10 +33864,253 @@ var init_guess_astro = __esm({
   }
 });
 
+// dist/_worker.js/pages/api/scrape.astro.mjs
+var scrape_astro_exports = {};
+__export(scrape_astro_exports, {
+  page: () => page3,
+  renderers: () => renderers
+});
+function getIsraelDate() {
+  return (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" });
+}
+async function fetchRandomItem() {
+  let lastError = null;
+  for (let attempt = 0; attempt < MAX_PAGE_ATTEMPTS; attempt += 1) {
+    try {
+      const page5 = RANDOM_PAGES[Math.floor(Math.random() * RANDOM_PAGES.length)];
+      const html = await fetchText(`${UPDATE_CATEGORY_URL}${page5}`);
+      const gzUrl = pickRandomGzLink(html);
+      if (!gzUrl) throw new Error("No gz links found on update page.");
+      const xmlText = await fetchGzipXml(gzUrl);
+      const items = parseItemsFromXml(xmlText);
+      if (items.length === 0) throw new Error("No priced items found in XML.");
+      return items[Math.floor(Math.random() * items.length)];
+    } catch (error4) {
+      lastError = error4 instanceof Error ? error4 : new Error(String(error4));
+    }
+  }
+  throw lastError ?? new Error("Unable to fetch daily item.");
+}
+async function fetchText(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Failed to fetch ${url}: ${response.status}`);
+  return response.text();
+}
+function pickRandomGzLink(html) {
+  const matches = Array.from(html.matchAll(/href=["']([^"']+\.gz[^"']*)["']/gi));
+  if (matches.length === 0) return null;
+  const rawLink = matches[Math.floor(Math.random() * matches.length)]?.[1];
+  if (!rawLink) return null;
+  const link = rawLink.replace(/&amp;/g, "&");
+  return link.startsWith("http") ? link : new URL(link, "https://prices.shufersal.co.il/").toString();
+}
+async function fetchGzipXml(gzUrl) {
+  const response = await fetch(gzUrl);
+  if (!response.ok || !response.body) throw new Error(`Failed to fetch gzip: ${response.status}`);
+  const decompressed = response.body.pipeThrough(new DecompressionStream("gzip"));
+  const buffer = await new Response(decompressed).arrayBuffer();
+  const utf8 = new TextDecoder("utf-8").decode(buffer);
+  const encodingMatch = utf8.match(/encoding=["']([^"']+)["']/i);
+  const encoding = encodingMatch?.[1]?.toLowerCase() ?? "utf-8";
+  if (encoding !== "utf-8") {
+    const normalized = encoding.includes("1255") ? "windows-1255" : encoding.includes("iso-8859-8") ? "iso-8859-8" : encoding;
+    try {
+      return new TextDecoder(normalized).decode(buffer);
+    } catch {
+    }
+  }
+  if (utf8.includes("\uFFFD")) {
+    try {
+      return new TextDecoder("windows-1255").decode(buffer);
+    } catch {
+      return utf8;
+    }
+  }
+  return utf8;
+}
+function parseItemsFromXml(xmlText) {
+  return Array.from(xmlText.matchAll(/<Item>([\s\S]*?)<\/Item>/gi)).map((match) => {
+    const block = match[1];
+    if (!block) return null;
+    const itemCode = tag(block, "ItemCode");
+    const itemName = tag(block, "ItemName") ?? "Unknown";
+    const manufacturer = tag(block, "ManufacturerName");
+    const unit = tag(block, "UnitOfMeasure") || tag(block, "UnitQty") || tag(block, "Quantity") || tag(block, "QtyInPackage") || null;
+    const price = Number(tag(block, "ItemPrice"));
+    if (!itemCode || Number.isNaN(price)) return null;
+    return {
+      itemCode,
+      itemName,
+      description: manufacturer ? `${itemName} - ${manufacturer}` : itemName,
+      unit,
+      price
+    };
+  }).filter((item) => item !== null);
+}
+function tag(block, name) {
+  const m = block.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`, "i"));
+  return m?.[1]?.trim() ?? null;
+}
+async function enrichItem(itemCode) {
+  try {
+    const response = await fetch(
+      `https://www.shufersal.co.il/online/he/A/A-${itemCode}`,
+      {
+        headers: {
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          accept: "text/html"
+        },
+        redirect: "follow"
+      }
+    );
+    if (response.ok) {
+      const html = await response.text();
+      const imageMatch = html.match(
+        /(?:og:image|product-image|mainImage)["']\s*content=["']([^"']+)["']|<img[^>]+src=["']([^"']+)["'][^>]*class=["'][^"']*(?:product|main)[^"']*["']/i
+      );
+      const imageUrl = imageMatch?.[1] ?? imageMatch?.[2] ?? null;
+      const titleMatch = html.match(
+        /(?:og:title)["']\s*content=["']([^"']+)["']|<h1[^>]*>([^<]+)<\/h1>/i
+      );
+      const name = titleMatch?.[1] ?? titleMatch?.[2] ?? null;
+      const descMatch = html.match(
+        /(?:og:description)["']\s*content=["']([^"']+)["']/i
+      );
+      const description = descMatch?.[1] ?? null;
+      if (imageUrl || name) return { name, description, imageUrl };
+    }
+  } catch {
+  }
+  try {
+    const response = await fetch(
+      `https://www.shufersal.co.il/online/he/search/results?q=${encodeURIComponent(itemCode)}&limit=1`,
+      {
+        headers: {
+          accept: "application/json",
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        }
+      }
+    );
+    if (!response.ok) return null;
+    const data = await response.json();
+    const result = data?.results?.[0];
+    if (!result) return null;
+    return {
+      name: result.name ?? null,
+      description: result.description ?? result.longDescription ?? null,
+      imageUrl: result.baseProductImageLarge ?? null
+    };
+  } catch {
+    return null;
+  }
+}
+var UPDATE_CATEGORY_URL, RANDOM_PAGES, MAX_PAGE_ATTEMPTS, GET2, _page3, page3;
+var init_scrape_astro = __esm({
+  "dist/_worker.js/pages/api/scrape.astro.mjs"() {
+    "use strict";
+    init_modules_watch_stub();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
+    init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
+    init_performance2();
+    init_astro_renderers_CYz3_2aa();
+    globalThis.process ??= {};
+    globalThis.process.env ??= {};
+    UPDATE_CATEGORY_URL = "https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=2&storeId=0&page=";
+    RANDOM_PAGES = [1, 2, 3, 4, 5, 6];
+    MAX_PAGE_ATTEMPTS = 4;
+    __name(getIsraelDate, "getIsraelDate");
+    GET2 = /* @__PURE__ */ __name(async ({ locals, url }) => {
+      const runtime = locals.runtime;
+      const db = runtime?.env?.DB;
+      if (!db) {
+        return new Response(JSON.stringify({ error: "Database not configured." }), {
+          status: 500,
+          headers: { "content-type": "application/json" }
+        });
+      }
+      const dryRun = url.searchParams.get("dry") === "1";
+      try {
+        const challengeDate = getIsraelDate();
+        const existing = await db.prepare(
+          `SELECT challenge_date FROM daily_challenges WHERE challenge_date = ?`
+        ).bind(challengeDate).first();
+        if (existing && !url.searchParams.has("force")) {
+          return new Response(
+            JSON.stringify({ message: "Challenge already exists for today.", challengeDate }),
+            { status: 200, headers: { "content-type": "application/json" } }
+          );
+        }
+        const rawItem = await fetchRandomItem();
+        const enriched = await enrichItem(rawItem.itemCode);
+        const itemName = enriched?.name ?? rawItem.itemName;
+        const description = enriched?.description ?? rawItem.description;
+        const imageUrl = enriched?.imageUrl ?? null;
+        const challenge = {
+          challengeDate,
+          itemCode: rawItem.itemCode,
+          itemName,
+          description,
+          imageUrl,
+          unit: rawItem.unit,
+          targetPrice: rawItem.price
+        };
+        if (dryRun) {
+          return new Response(JSON.stringify(challenge, null, 2), {
+            status: 200,
+            headers: { "content-type": "application/json" }
+          });
+        }
+        await db.prepare(
+          `INSERT INTO daily_challenges (
+          challenge_date, item_code, item_name, description, image_url, unit, target_price
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(challenge_date) DO UPDATE SET
+          item_code = excluded.item_code,
+          item_name = excluded.item_name,
+          description = excluded.description,
+          image_url = excluded.image_url,
+          unit = excluded.unit,
+          target_price = excluded.target_price`
+        ).bind(
+          challengeDate,
+          rawItem.itemCode,
+          itemName,
+          description,
+          imageUrl,
+          rawItem.unit,
+          rawItem.price
+        ).run();
+        return new Response(JSON.stringify({ message: "Challenge created.", ...challenge }, null, 2), {
+          status: 200,
+          headers: { "content-type": "application/json" }
+        });
+      } catch (error4) {
+        const message = error4 instanceof Error ? error4.message : "Unknown error";
+        return new Response(JSON.stringify({ error: message }), {
+          status: 500,
+          headers: { "content-type": "application/json" }
+        });
+      }
+    }, "GET");
+    __name(fetchRandomItem, "fetchRandomItem");
+    __name(fetchText, "fetchText");
+    __name(pickRandomGzLink, "pickRandomGzLink");
+    __name(fetchGzipXml, "fetchGzipXml");
+    __name(parseItemsFromXml, "parseItemsFromXml");
+    __name(tag, "tag");
+    __name(enrichItem, "enrichItem");
+    _page3 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+      __proto__: null,
+      GET: GET2
+    }, Symbol.toStringTag, { value: "Module" }));
+    page3 = /* @__PURE__ */ __name(() => _page3, "page");
+  }
+});
+
 // dist/_worker.js/pages/index.astro.mjs
 var index_astro_exports = {};
 __export(index_astro_exports, {
-  page: () => page3,
+  page: () => page4,
   renderers: () => renderers
 });
 function requireReactJsxRuntime_production() {
@@ -33919,7 +34162,9 @@ function GuessGame({
   const [attempts, setAttempts] = reactExports.useState([]);
   const [status, setStatus] = reactExports.useState("playing");
   const [error4, setError] = reactExports.useState(null);
-  const remainingAttempts = MAX_ATTEMPTS - attempts.length;
+  const [isPricePopupOpen, setIsPricePopupOpen] = reactExports.useState(false);
+  const [isImageBroken, setIsImageBroken] = reactExports.useState(false);
+  MAX_ATTEMPTS - attempts.length;
   const handleSubmit = /* @__PURE__ */ __name(async (event) => {
     event.preventDefault();
     setError(null);
@@ -33928,7 +34173,7 @@ function GuessGame({
     }
     const guessValue = Number(guessInput);
     if (!Number.isFinite(guessValue) || guessValue <= 0) {
-      setError("Please enter a valid positive number.");
+      setError("\u05E0\u05D0 \u05DC\u05D4\u05D6\u05D9\u05DF \u05DE\u05E1\u05E4\u05E8 \u05D7\u05D9\u05D5\u05D1\u05D9 \u05EA\u05E7\u05D9\u05DF.");
       return;
     }
     const normalizedGuess = roundToCents(guessValue);
@@ -33966,101 +34211,201 @@ function GuessGame({
   }, "handleSubmit");
   const statusMessage = reactExports.useMemo(() => {
     if (status === "won") {
-      return "Great job! You guessed the exact price.";
+      return "\u05DB\u05DC \u05D4\u05DB\u05D1\u05D5\u05D3! \u05E0\u05D9\u05D7\u05E9\u05EA \u05D0\u05EA \u05D4\u05DE\u05D7\u05D9\u05E8 \u05D4\u05DE\u05D3\u05D5\u05D9\u05E7!";
     }
     if (status === "lost") {
-      return `Out of attempts. The correct price was \u20AA${targetPrice.toFixed(2)}.`;
+      return `\u05E0\u05D2\u05DE\u05E8\u05D5 \u05D4\u05E0\u05D9\u05E1\u05D9\u05D5\u05E0\u05D5\u05EA. \u05D4\u05DE\u05D7\u05D9\u05E8 \u05D4\u05E0\u05DB\u05D5\u05DF \u05D4\u05D9\u05D4 \u20AA${targetPrice.toFixed(2)}`;
     }
     return null;
   }, [status, targetPrice]);
+  reactExports.useEffect(() => {
+    if (status === "lost") {
+      setIsPricePopupOpen(true);
+    }
+  }, [status]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "mx-auto flex w-full max-w-3xl flex-col gap-6", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("header", { className: "rounded-3xl bg-white/80 p-6 shadow-lg backdrop-blur", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-6 md:flex-row md:items-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex h-32 w-32 items-center justify-center rounded-2xl bg-slate-100", children: imageUrl ? /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "img",
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "header",
+      {
+        className: "rounded-3xl bg-white/80 p-6 text-center shadow-lg backdrop-blur",
+        style: {
+          borderImage: "linear-gradient(135deg, #F97316, #F59E0B, #10B981) 1",
+          borderWidth: "3px",
+          borderStyle: "solid",
+          borderRadius: "1.5rem",
+          animation: "float-in 0.5s ease-out both"
+        },
+        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex h-36 w-36 items-center justify-center overflow-hidden rounded-2xl bg-orange-50 shadow-inner", children: imageUrl && !isImageBroken ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "img",
+            {
+              src: imageUrl,
+              alt: itemName,
+              className: "h-full w-full rounded-2xl object-cover",
+              loading: "lazy",
+              onError: /* @__PURE__ */ __name(() => setIsImageBroken(true), "onError")
+            }
+          ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "svg",
+            {
+              className: "h-16 w-16 text-orange-300",
+              viewBox: "0 0 24 24",
+              fill: "none",
+              stroke: "currentColor",
+              strokeWidth: "1.5",
+              strokeLinecap: "round",
+              strokeLinejoin: "round",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("line", { x1: "3", y1: "6", x2: "21", y2: "6" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("path", { d: "M16 10a4 4 0 01-8 0" })
+              ]
+            }
+          ) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-2xl font-bold text-slate-900", children: itemName }),
+            description && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-slate-600", children: description }),
+            unit && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "inline-block rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700", children: unit })
+          ] })
+        ] })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: "rounded-3xl bg-white/80 p-6 text-center shadow-lg backdrop-blur",
+        style: { animation: "float-in 0.5s ease-out 0.15s both" },
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-medium text-slate-500", children: "\u05E0\u05D9\u05E1\u05D9\u05D5\u05E0\u05D5\u05EA \u05E9\u05E0\u05D5\u05EA\u05E8\u05D5" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-center gap-2", dir: "ltr", children: Array.from({ length: MAX_ATTEMPTS }).map((_, i2) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "span",
+              {
+                className: `h-3 w-3 rounded-full transition-all ${i2 < attempts.length ? attempts[i2].isCorrect ? "bg-emerald-500 scale-110" : attempts[i2].proximity === "near" ? "bg-amber-400" : "bg-rose-400" : "bg-slate-200"}`
+              },
+              i2
+            )) })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-6 space-y-3", children: attempts.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-slate-400", children: [
+            "\u05E2\u05D3\u05D9\u05D9\u05DF \u05D0\u05D9\u05DF \u05E0\u05D9\u05D7\u05D5\u05E9\u05D9\u05DD. \u05D9\u05E9 \u05DC\u05DA ",
+            MAX_ATTEMPTS,
+            " \u05E0\u05D9\u05E1\u05D9\u05D5\u05E0\u05D5\u05EA \u05D4\u05D9\u05D5\u05DD!"
+          ] }) : attempts.map((attempt, index) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            GuessRow,
+            {
+              attempt
+            },
+            `${attempt.guessValue}-${index}`
+          )) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "mt-6 flex flex-col gap-3", onSubmit: handleSubmit, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-sm font-medium text-slate-600", children: "\u05DB\u05DE\u05D4 \u05DC\u05D3\u05E2\u05EA\u05DA \u05E2\u05D5\u05DC\u05D4 \u05D4\u05DE\u05D5\u05E6\u05E8?" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mx-auto flex w-full max-w-md items-center gap-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pointer-events-none absolute top-1/2 start-4 -translate-y-1/2 text-lg font-semibold text-slate-400", children: "\u20AA" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    type: "number",
+                    inputMode: "decimal",
+                    step: "0.01",
+                    min: "0",
+                    value: guessInput,
+                    onChange: /* @__PURE__ */ __name((event) => setGuessInput(event.target.value), "onChange"),
+                    className: "w-full rounded-2xl border-2 border-orange-200 py-3 ps-10 pe-4 text-center text-lg shadow-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-200 disabled:bg-slate-50",
+                    placeholder: "14.90",
+                    disabled: status !== "playing"
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "submit",
+                  className: "rounded-2xl bg-[#F97316] px-5 py-3 text-base font-bold text-white shadow-md transition hover:bg-orange-600 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none",
+                  disabled: status !== "playing",
+                  children: "\u05E0\u05D7\u05E9!"
+                }
+              )
+            ] }),
+            error4 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium text-rose-500", children: error4 })
+          ] }),
+          statusMessage && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "p",
+            {
+              className: `mt-5 rounded-2xl px-4 py-3 text-sm font-semibold ${status === "won" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`,
+              children: statusMessage
+            }
+          )
+        ]
+      }
+    ),
+    isPricePopupOpen && status === "lost" && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-6 backdrop-blur-sm", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold tracking-widest text-slate-400", children: "\u05D4\u05DE\u05D7\u05D9\u05E8 \u05D4\u05E0\u05DB\u05D5\u05DF" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "mt-3 text-4xl font-bold text-slate-900", children: [
+        "\u20AA",
+        targetPrice.toFixed(2)
+      ] }),
+      unit && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "mt-1 text-sm text-slate-500", children: [
+        "\u05DC",
+        unit
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
         {
-          src: imageUrl,
-          alt: itemName,
-          className: "h-full w-full rounded-2xl object-cover",
-          loading: "lazy"
+          type: "button",
+          className: "mt-6 w-full rounded-2xl bg-[#F97316] px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-orange-600 active:scale-95",
+          onClick: /* @__PURE__ */ __name(() => setIsPricePopupOpen(false), "onClick"),
+          children: "\u05E1\u05D2\u05D5\u05E8"
         }
-      ) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-slate-500", children: "No image" }) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 space-y-2", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-semibold text-slate-900", children: itemName }),
-        description && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-slate-600", children: description }),
-        unit && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs font-medium uppercase tracking-wide text-slate-400", children: [
-          "Unit: ",
-          unit
-        ] })
-      ] })
+      )
     ] }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-3xl bg-white/80 p-6 shadow-lg backdrop-blur", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between text-sm text-slate-500", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Attempts left" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-base font-semibold text-slate-900", children: [
-          remainingAttempts,
-          " / ",
-          MAX_ATTEMPTS
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("form", { className: "mt-6 flex flex-col gap-4", onSubmit: handleSubmit, children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-sm font-medium text-slate-700", children: "Your price guess (\u20AA)" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "input",
-          {
-            type: "number",
-            inputMode: "decimal",
-            step: "0.01",
-            min: "0",
-            value: guessInput,
-            onChange: /* @__PURE__ */ __name((event) => setGuessInput(event.target.value), "onChange"),
-            className: "w-full rounded-2xl border border-slate-200 px-4 py-3 text-lg shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-200",
-            placeholder: "e.g. 14.90",
-            disabled: status !== "playing"
-          }
-        ),
-        error4 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-rose-500", children: error4 }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "button",
-          {
-            type: "submit",
-            className: "rounded-2xl bg-indigo-600 px-4 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-300",
-            disabled: status !== "playing",
-            children: "Submit guess"
-          }
-        )
-      ] }),
-      statusMessage && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-4 rounded-2xl bg-indigo-50 px-4 py-3 text-sm text-indigo-700", children: statusMessage })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-3xl bg-white/80 p-6 shadow-lg backdrop-blur", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-sm font-semibold uppercase tracking-widest text-slate-400", children: "Guess history" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "mt-4 space-y-3", children: attempts.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-slate-500", children: [
-        "No guesses yet. You have ",
-        MAX_ATTEMPTS,
-        " attempts today."
-      ] }) : attempts.map((attempt, index) => /* @__PURE__ */ jsxRuntimeExports.jsx(GuessRow, { attempt }, `${attempt.guessValue}-${index}`)) })
-    ] }),
-    !isLoggedIn && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-3xl border border-dashed border-indigo-200 bg-indigo-50/70 p-5 text-sm text-indigo-700", children: "Log in to keep your daily history and unlock the archive." })
+    !isLoggedIn && /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "rounded-3xl border-2 border-dashed border-orange-200 bg-orange-50/70 p-5 text-center text-sm font-medium text-orange-700",
+        style: { animation: "float-in 0.5s ease-out 0.3s both" },
+        children: "\u05D4\u05EA\u05D7\u05D1\u05E8/\u05D9 \u05DB\u05D3\u05D9 \u05DC\u05E9\u05DE\u05D5\u05E8 \u05D4\u05D9\u05E1\u05D8\u05D5\u05E8\u05D9\u05D4 \u05D5\u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA \u05D4\u05D0\u05E8\u05DB\u05D9\u05D5\u05DF"
+      }
+    )
   ] });
 }
 function GuessRow({ attempt }) {
-  const arrowClass = attempt.proximity === "near" ? "text-amber-500" : "text-slate-400";
-  const label = attempt.proximity === "near" ? "Close (\xB115%)" : "Far (>15%)";
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-lg font-semibold text-slate-900", children: [
-        "\u20AA",
-        attempt.guessValue.toFixed(2)
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-slate-400", children: label })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 text-sm font-semibold text-slate-600", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: arrowClass, children: attempt.direction === "up" ? "\u2191" : "\u2193" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        Math.abs(attempt.deltaPct).toFixed(1),
-        "%"
-      ] })
-    ] })
-  ] });
+  const isClose = attempt.proximity === "near";
+  const cardStyle = attempt.isCorrect ? "border-emerald-200 bg-emerald-50" : isClose ? "border-amber-200 bg-amber-50" : "border-rose-200 bg-rose-50";
+  const label = attempt.isCorrect ? "\u05DE\u05D3\u05D5\u05D9\u05E7!" : isClose ? "\u05E7\u05E8\u05D5\u05D1!" : "\u05E8\u05D7\u05D5\u05E7!";
+  const labelColor = attempt.isCorrect ? "text-emerald-600" : isClose ? "text-amber-600" : "text-rose-600";
+  const indicatorClass = attempt.isCorrect ? "bg-emerald-500 text-white" : isClose ? "bg-amber-400 text-white" : "bg-rose-500 text-white";
+  const deltaText = !attempt.isCorrect ? attempt.direction === "up" ? `\u05E0\u05DE\u05D5\u05DA \u05D1-${Math.abs(Math.round(attempt.deltaPct))}%` : `\u05D2\u05D1\u05D5\u05D4 \u05D1-${Math.abs(Math.round(attempt.deltaPct))}%` : null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: `mx-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 shadow-sm transition-all ${cardStyle}`,
+      style: { animation: "float-in 0.3s ease-out both" },
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-start", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-lg font-bold text-slate-900", children: [
+            "\u20AA",
+            attempt.guessValue.toFixed(2)
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: `text-xs font-semibold ${labelColor}`, children: [
+            label,
+            deltaText && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ms-1 font-normal text-slate-400", children: [
+              "(",
+              deltaText,
+              ")"
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "span",
+          {
+            className: `${indicatorClass} flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold shadow-sm`,
+            children: attempt.isCorrect ? "\u2713" : attempt.direction === "up" ? "\u2191" : "\u2193"
+          }
+        )
+      ]
+    }
+  );
 }
 async function persistGuess(payload) {
   try {
@@ -34084,7 +34429,7 @@ function triggerConfetti() {
 function roundToCents(value) {
   return Math.round(value * 100) / 100;
 }
-var jsxRuntime, reactJsxRuntime_production, hasRequiredReactJsxRuntime_production, hasRequiredJsxRuntime, jsxRuntimeExports, module$1, confetti, MAX_ATTEMPTS, $$Astro2, $$Index, $$file, $$url, _page3, page3;
+var jsxRuntime, reactJsxRuntime_production, hasRequiredReactJsxRuntime_production, hasRequiredJsxRuntime, jsxRuntimeExports, module$1, confetti, MAX_ATTEMPTS, $$Astro2, $$Index, $$file, $$url, _page4, page4;
 var init_index_astro = __esm({
   "dist/_worker.js/pages/index.astro.mjs"() {
     "use strict";
@@ -34095,7 +34440,7 @@ var init_index_astro = __esm({
     init_server_DU3kne30();
     init_astro_renderers_CYz3_2aa();
     init_astro_renderers_CYz3_2aa();
-    init_challenge_CsFkjSHN();
+    init_challenge_9Pngv_vJ();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     jsxRuntime = { exports: {} };
@@ -34845,24 +35190,25 @@ var init_index_astro = __esm({
       const db = runtime?.env?.DB;
       const challenge = db ? await getTodayChallenge(db) : null;
       const user = getUserFromAccessHeaders(Astro2.request.headers);
-      return renderTemplate`<html lang="en"> <head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon.ico"><meta name="viewport" content="width=device-width"><meta name="generator"${addAttribute(Astro2.generator, "content")}><title>PriceGuess Israel</title>${renderHead()}</head> <body class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-slate-100 text-slate-900"> <main class="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-10 px-6 py-12"> <header class="flex flex-col gap-3"> <p class="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-400">
-משחק המחיר היומי
-</p> <h1 class="text-4xl font-semibold text-slate-900">PriceGuess Israel</h1> <p class="max-w-2xl text-sm text-slate-500">
-Guess the Shufersal price in 6 tries. Log in to track your streak and
-          unlock the archive.
-</p> </header> ${challenge ? renderTemplate`${renderComponent($$result, "GuessGame", GuessGame, { "client:load": true, "itemName": challenge.itemName, "description": challenge.description, "imageUrl": challenge.imageUrl, "unit": challenge.unit, "targetPrice": challenge.targetPrice, "challengeDate": challenge.challengeDate, "isLoggedIn": Boolean(user), "client:component-hydration": "load", "client:component-path": "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/components/GuessGame", "client:component-export": "default" })}` : renderTemplate`<div class="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-8 text-center text-sm text-slate-500">
-The daily challenge is not ready yet. Please check back soon.
-</div>`} </main> </body></html>`;
+      return renderTemplate`<html lang="he" dir="rtl" data-astro-cid-j7pv25f6> <head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" href="/favicon.ico"><meta name="viewport" content="width=device-width"><meta name="generator"${addAttribute(Astro2.generator, "content")}><title>נחש את המחיר! | PriceGuess Israel</title>${renderHead()}</head> <body class="min-h-screen bg-gradient-to-br from-[#FFF7ED] via-[#FDE8E8] to-[#EDE9FE] text-slate-900" data-astro-cid-j7pv25f6> <main class="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12" data-astro-cid-j7pv25f6> <header class="flex items-start justify-between gap-4" data-astro-cid-j7pv25f6> <div class="flex flex-col gap-2" data-astro-cid-j7pv25f6> <h1 class="flex items-center gap-3 text-3xl font-bold text-slate-900 sm:text-4xl animate-float-in" data-astro-cid-j7pv25f6> <svg class="h-9 w-9 text-orange-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-j7pv25f6> <path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z" data-astro-cid-j7pv25f6></path> <line x1="7" y1="7" x2="7.01" y2="7" data-astro-cid-j7pv25f6></line> </svg>
+נחש את המחיר!
+</h1> <p class="max-w-xl text-sm text-slate-500 animate-float-in" style="animation-delay: 0.1s;" data-astro-cid-j7pv25f6>
+כל יום מוצר חדש מסופרסל. יש לך 6 ניסיונות לנחש את המחיר!
+</p> </div> <a href="#" class="shrink-0 rounded-xl bg-white/80 px-4 py-2 text-sm font-semibold text-orange-600 shadow-sm backdrop-blur transition hover:bg-white hover:shadow-md" data-astro-cid-j7pv25f6>
+התחברות
+</a> </header> ${challenge ? renderTemplate`${renderComponent($$result, "GuessGame", GuessGame, { "client:load": true, "itemName": challenge.itemName, "description": challenge.description, "imageUrl": challenge.imageUrl, "unit": challenge.unit, "targetPrice": challenge.targetPrice, "challengeDate": challenge.challengeDate, "isLoggedIn": Boolean(user), "client:component-hydration": "load", "client:component-path": "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/components/GuessGame", "client:component-export": "default", "data-astro-cid-j7pv25f6": true })}` : renderTemplate`<div class="animate-float-in rounded-3xl border-2 border-dashed border-orange-200 bg-white/70 p-10 text-center shadow-sm" data-astro-cid-j7pv25f6> <svg class="mx-auto mb-4 h-16 w-16 text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" data-astro-cid-j7pv25f6> <circle cx="9" cy="21" r="1" data-astro-cid-j7pv25f6></circle><circle cx="20" cy="21" r="1" data-astro-cid-j7pv25f6></circle> <path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" data-astro-cid-j7pv25f6></path> </svg> <p class="text-base font-medium text-slate-600" data-astro-cid-j7pv25f6>האתגר היומי עדיין לא מוכן.</p> <p class="mt-1 text-sm text-slate-400" data-astro-cid-j7pv25f6>חזרו בקרוב!</p> </div>`} <footer class="mt-auto flex justify-center pb-4 pt-8" data-astro-cid-j7pv25f6> <a href="https://www.linkedin.com/in/etiel-yakira/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-white/80 px-5 py-2.5 text-sm font-medium text-amber-700 shadow-sm backdrop-blur transition hover:bg-white hover:shadow-md" data-astro-cid-j7pv25f6>
+☕ קנו לי קפה
+</a> </footer> </main> </body></html>`;
     }, "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/pages/index.astro", void 0);
     $$file = "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/pages/index.astro";
     $$url = "";
-    _page3 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+    _page4 = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
       __proto__: null,
       default: $$Index,
       file: $$file,
       url: $$url
     }, Symbol.toStringTag, { value: "Module" }));
-    page3 = /* @__PURE__ */ __name(() => _page3, "page");
+    page4 = /* @__PURE__ */ __name(() => _page4, "page");
   }
 });
 
@@ -34898,9 +35244,9 @@ var init_astro_internal_middleware = __esm({
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
-    init_astro_designed_error_pages_DAxrvJnQ();
+    init_astro_designed_error_pages_CkyiG6IF();
     init_server_DU3kne30();
-    init_index_DHF7_nBH();
+    init_index_ohioxGqH();
     globalThis.process ??= {};
     globalThis.process.env ??= {};
     onRequest$1 = /* @__PURE__ */ __name((context2, next) => {
@@ -34917,13 +35263,13 @@ var init_astro_internal_middleware = __esm({
   }
 });
 
-// .wrangler/tmp/bundle-HF46aa/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-iY4fAN/middleware-loader.entry.ts
 init_modules_watch_stub();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 
-// .wrangler/tmp/bundle-HF46aa/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-iY4fAN/middleware-insertion-facade.js
 init_modules_watch_stub();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
@@ -34936,14 +35282,14 @@ init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 init_astro_renderers_CYz3_2aa();
 
-// dist/_worker.js/chunks/_@astrojs-ssr-adapter_L5lqC110.mjs
+// dist/_worker.js/chunks/_@astrojs-ssr-adapter_CJq0wt8X.mjs
 init_modules_watch_stub();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 init_path_CH3auf61();
 init_remote_CrdlObHx();
-init_index_DHF7_nBH();
+init_index_ohioxGqH();
 init_server_DU3kne30();
 
 // dist/_worker.js/chunks/noop-middleware_CP0OC9FB.mjs
@@ -34960,8 +35306,8 @@ var NOOP_MIDDLEWARE_FN = /* @__PURE__ */ __name(async (_ctx, next) => {
   return response;
 }, "NOOP_MIDDLEWARE_FN");
 
-// dist/_worker.js/chunks/_@astrojs-ssr-adapter_L5lqC110.mjs
-init_astro_designed_error_pages_DAxrvJnQ();
+// dist/_worker.js/chunks/_@astrojs-ssr-adapter_CJq0wt8X.mjs
+init_astro_designed_error_pages_CkyiG6IF();
 import "cloudflare:workers";
 globalThis.process ??= {};
 globalThis.process.env ??= {};
@@ -36192,13 +36538,13 @@ var serverEntrypointModule = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Objec
   createExports
 }, Symbol.toStringTag, { value: "Module" }));
 
-// dist/_worker.js/manifest_BNwgLpDo.mjs
+// dist/_worker.js/manifest_DSYWOpFs.mjs
 init_modules_watch_stub();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 init_server_DU3kne30();
-init_astro_designed_error_pages_DAxrvJnQ();
+init_astro_designed_error_pages_CkyiG6IF();
 globalThis.process ??= {};
 globalThis.process.env ??= {};
 function sanitizeParams(params) {
@@ -36295,7 +36641,7 @@ function deserializeManifest(serializedManifest) {
   };
 }
 __name(deserializeManifest, "deserializeManifest");
-var manifest = deserializeManifest({ "hrefRoot": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/", "cacheDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/node_modules/.astro/", "outDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/dist/", "srcDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/", "publicDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/public/", "buildClientDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/dist/", "buildServerDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/dist/_worker.js/", "adapterName": "@astrojs/cloudflare", "routes": [{ "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "type": "page", "component": "_server-islands.astro", "params": ["name"], "segments": [[{ "content": "_server-islands", "dynamic": false, "spread": false }], [{ "content": "name", "dynamic": true, "spread": false }]], "pattern": "^\\/_server-islands\\/([^/]+?)\\/?$", "prerender": false, "isIndex": false, "fallbackRoutes": [], "route": "/_server-islands/[name]", "origin": "internal", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "type": "endpoint", "isIndex": false, "route": "/_image", "pattern": "^\\/_image\\/?$", "segments": [[{ "content": "_image", "dynamic": false, "spread": false }]], "params": [], "component": "node_modules/@astrojs/cloudflare/dist/entrypoints/image-endpoint.js", "pathname": "/_image", "prerender": false, "fallbackRoutes": [], "origin": "internal", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/api/guess", "isIndex": false, "type": "endpoint", "pattern": "^\\/api\\/guess\\/?$", "segments": [[{ "content": "api", "dynamic": false, "spread": false }], [{ "content": "guess", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/api/guess.ts", "pathname": "/api/guess", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "/_astro/index.Cd1yQYbB.css" }], "routeData": { "route": "/", "isIndex": true, "type": "page", "pattern": "^\\/$", "segments": [], "params": [], "component": "src/pages/index.astro", "pathname": "/", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "ignore" } } }], "base": "/", "trailingSlash": "ignore", "compressHTML": true, "componentMetadata": [["C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/pages/index.astro", { "propagation": "none", "containsHead": true }]], "renderers": [], "clientDirectives": [["idle", '(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();'], ["load", '(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();'], ["media", '(()=>{var n=(a,t)=>{let i=async()=>{await(await a())()};if(t.value){let e=matchMedia(t.value);e.matches?i():e.addEventListener("change",i,{once:!0})}};(self.Astro||(self.Astro={})).media=n;window.dispatchEvent(new Event("astro:media"));})();'], ["only", '(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).only=e;window.dispatchEvent(new Event("astro:only"));})();'], ["visible", '(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();']], "entryModules": { "\0astro-internal:middleware": "_astro-internal_middleware.mjs", "\0virtual:astro:actions/noop-entrypoint": "noop-entrypoint.mjs", "\0@astro-page:src/pages/api/guess@_@ts": "pages/api/guess.astro.mjs", "\0@astro-page:src/pages/index@_@astro": "pages/index.astro.mjs", "\0@astrojs-ssr-virtual-entry": "index.js", "\0@astro-page:node_modules/@astrojs/cloudflare/dist/entrypoints/image-endpoint@_@js": "pages/_image.astro.mjs", "\0@astro-renderers": "renderers.mjs", "\0@astrojs-ssr-adapter": "_@astrojs-ssr-adapter.mjs", "\0@astrojs-manifest": "manifest_BNwgLpDo.mjs", "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/node_modules/unstorage/drivers/cloudflare-kv-binding.mjs": "chunks/cloudflare-kv-binding_DMly_2Gl.mjs", "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/node_modules/astro/dist/assets/services/sharp.js": "chunks/sharp_B6QhnIh4.mjs", "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/components/GuessGame": "_astro/GuessGame.1MK7et2E.js", "@astrojs/react/client.js": "_astro/client.9unXo8s5.js", "astro:scripts/before-hydration.js": "" }, "inlinedScripts": [], "assets": ["/_astro/index.Cd1yQYbB.css", "/favicon.ico", "/favicon.svg", "/_astro/client.9unXo8s5.js", "/_astro/GuessGame.1MK7et2E.js", "/_astro/index.WFquGv8Z.js", "/_worker.js/index.js", "/_worker.js/noop-entrypoint.mjs", "/_worker.js/renderers.mjs", "/_worker.js/_@astrojs-ssr-adapter.mjs", "/_worker.js/_astro-internal_middleware.mjs", "/_worker.js/chunks/astro-designed-error-pages_DAxrvJnQ.mjs", "/_worker.js/chunks/astro_BLVuPWmj.mjs", "/_worker.js/chunks/challenge_CsFkjSHN.mjs", "/_worker.js/chunks/cloudflare-kv-binding_DMly_2Gl.mjs", "/_worker.js/chunks/image-endpoint_9RoQL3jv.mjs", "/_worker.js/chunks/index_DHF7_nBH.mjs", "/_worker.js/chunks/noop-middleware_CP0OC9FB.mjs", "/_worker.js/chunks/path_CH3auf61.mjs", "/_worker.js/chunks/remote_CrdlObHx.mjs", "/_worker.js/chunks/sharp_B6QhnIh4.mjs", "/_worker.js/chunks/_@astro-renderers_CYz3_2aa.mjs", "/_worker.js/chunks/_@astrojs-ssr-adapter_L5lqC110.mjs", "/_worker.js/pages/index.astro.mjs", "/_worker.js/pages/_image.astro.mjs", "/_worker.js/_astro/index.Cd1yQYbB.css", "/_worker.js/chunks/astro/server_DU3kne30.mjs", "/_worker.js/pages/api/guess.astro.mjs"], "buildFormat": "directory", "checkOrigin": true, "allowedDomains": [], "serverIslandNameMap": [], "key": "rS0v/iNtql/ogcBZIgHMgEpmMHg6IC3wR5O5dxhwG9I=", "sessionConfig": { "driver": "cloudflare-kv-binding", "options": { "binding": "SESSION" } } });
+var manifest = deserializeManifest({ "hrefRoot": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/", "cacheDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/node_modules/.astro/", "outDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/dist/", "srcDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/", "publicDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/public/", "buildClientDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/dist/", "buildServerDir": "file:///C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/dist/_worker.js/", "adapterName": "@astrojs/cloudflare", "routes": [{ "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "type": "page", "component": "_server-islands.astro", "params": ["name"], "segments": [[{ "content": "_server-islands", "dynamic": false, "spread": false }], [{ "content": "name", "dynamic": true, "spread": false }]], "pattern": "^\\/_server-islands\\/([^/]+?)\\/?$", "prerender": false, "isIndex": false, "fallbackRoutes": [], "route": "/_server-islands/[name]", "origin": "internal", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "type": "endpoint", "isIndex": false, "route": "/_image", "pattern": "^\\/_image\\/?$", "segments": [[{ "content": "_image", "dynamic": false, "spread": false }]], "params": [], "component": "node_modules/@astrojs/cloudflare/dist/entrypoints/image-endpoint.js", "pathname": "/_image", "prerender": false, "fallbackRoutes": [], "origin": "internal", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/api/guess", "isIndex": false, "type": "endpoint", "pattern": "^\\/api\\/guess\\/?$", "segments": [[{ "content": "api", "dynamic": false, "spread": false }], [{ "content": "guess", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/api/guess.ts", "pathname": "/api/guess", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [], "routeData": { "route": "/api/scrape", "isIndex": false, "type": "endpoint", "pattern": "^\\/api\\/scrape\\/?$", "segments": [[{ "content": "api", "dynamic": false, "spread": false }], [{ "content": "scrape", "dynamic": false, "spread": false }]], "params": [], "component": "src/pages/api/scrape.ts", "pathname": "/api/scrape", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "ignore" } } }, { "file": "", "links": [], "scripts": [], "styles": [{ "type": "external", "src": "/_astro/index.D_XPtP3v.css" }], "routeData": { "route": "/", "isIndex": true, "type": "page", "pattern": "^\\/$", "segments": [], "params": [], "component": "src/pages/index.astro", "pathname": "/", "prerender": false, "fallbackRoutes": [], "distURL": [], "origin": "project", "_meta": { "trailingSlash": "ignore" } } }], "base": "/", "trailingSlash": "ignore", "compressHTML": true, "componentMetadata": [["C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/pages/index.astro", { "propagation": "none", "containsHead": true }]], "renderers": [], "clientDirectives": [["idle", '(()=>{var l=(n,t)=>{let i=async()=>{await(await n())()},e=typeof t.value=="object"?t.value:void 0,s={timeout:e==null?void 0:e.timeout};"requestIdleCallback"in window?window.requestIdleCallback(i,s):setTimeout(i,s.timeout||200)};(self.Astro||(self.Astro={})).idle=l;window.dispatchEvent(new Event("astro:idle"));})();'], ["load", '(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();'], ["media", '(()=>{var n=(a,t)=>{let i=async()=>{await(await a())()};if(t.value){let e=matchMedia(t.value);e.matches?i():e.addEventListener("change",i,{once:!0})}};(self.Astro||(self.Astro={})).media=n;window.dispatchEvent(new Event("astro:media"));})();'], ["only", '(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).only=e;window.dispatchEvent(new Event("astro:only"));})();'], ["visible", '(()=>{var a=(s,i,o)=>{let r=async()=>{await(await s())()},t=typeof i.value=="object"?i.value:void 0,c={rootMargin:t==null?void 0:t.rootMargin},n=new IntersectionObserver(e=>{for(let l of e)if(l.isIntersecting){n.disconnect(),r();break}},c);for(let e of o.children)n.observe(e)};(self.Astro||(self.Astro={})).visible=a;window.dispatchEvent(new Event("astro:visible"));})();']], "entryModules": { "\0astro-internal:middleware": "_astro-internal_middleware.mjs", "\0virtual:astro:actions/noop-entrypoint": "noop-entrypoint.mjs", "\0@astro-page:src/pages/api/guess@_@ts": "pages/api/guess.astro.mjs", "\0@astro-page:src/pages/api/scrape@_@ts": "pages/api/scrape.astro.mjs", "\0@astro-page:src/pages/index@_@astro": "pages/index.astro.mjs", "\0@astrojs-ssr-virtual-entry": "index.js", "\0@astro-page:node_modules/@astrojs/cloudflare/dist/entrypoints/image-endpoint@_@js": "pages/_image.astro.mjs", "\0@astro-renderers": "renderers.mjs", "\0@astrojs-ssr-adapter": "_@astrojs-ssr-adapter.mjs", "\0@astrojs-manifest": "manifest_DSYWOpFs.mjs", "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/node_modules/unstorage/drivers/cloudflare-kv-binding.mjs": "chunks/cloudflare-kv-binding_DMly_2Gl.mjs", "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/node_modules/astro/dist/assets/services/sharp.js": "chunks/sharp_B6QhnIh4.mjs", "C:/Users/EtielYakira/Documents/Codeing/my-porfolio/priceguess-israel/src/components/GuessGame": "_astro/GuessGame.CureLkA9.js", "@astrojs/react/client.js": "_astro/client.9unXo8s5.js", "astro:scripts/before-hydration.js": "" }, "inlinedScripts": [], "assets": ["/_astro/index.D_XPtP3v.css", "/favicon.ico", "/favicon.svg", "/_astro/client.9unXo8s5.js", "/_astro/GuessGame.CureLkA9.js", "/_astro/index.WFquGv8Z.js", "/_worker.js/index.js", "/_worker.js/noop-entrypoint.mjs", "/_worker.js/renderers.mjs", "/_worker.js/_@astrojs-ssr-adapter.mjs", "/_worker.js/_astro-internal_middleware.mjs", "/_worker.js/pages/index.astro.mjs", "/_worker.js/pages/_image.astro.mjs", "/_worker.js/chunks/astro-designed-error-pages_CkyiG6IF.mjs", "/_worker.js/chunks/astro_BLVuPWmj.mjs", "/_worker.js/chunks/challenge_9Pngv-vJ.mjs", "/_worker.js/chunks/cloudflare-kv-binding_DMly_2Gl.mjs", "/_worker.js/chunks/image-endpoint_9RoQL3jv.mjs", "/_worker.js/chunks/index_ohioxGqH.mjs", "/_worker.js/chunks/noop-middleware_CP0OC9FB.mjs", "/_worker.js/chunks/path_CH3auf61.mjs", "/_worker.js/chunks/remote_CrdlObHx.mjs", "/_worker.js/chunks/sharp_B6QhnIh4.mjs", "/_worker.js/chunks/_@astro-renderers_CYz3_2aa.mjs", "/_worker.js/chunks/_@astrojs-ssr-adapter_CJq0wt8X.mjs", "/_worker.js/pages/api/guess.astro.mjs", "/_worker.js/pages/api/scrape.astro.mjs", "/_worker.js/chunks/astro/server_DU3kne30.mjs", "/_worker.js/_astro/index.D_XPtP3v.css"], "buildFormat": "directory", "checkOrigin": true, "allowedDomains": [], "serverIslandNameMap": [], "key": "SjjV6xtb+HQUzwkxqZUqvWIkuEjwJIWgg2TGfogVz2o=", "sessionConfig": { "driver": "cloudflare-kv-binding", "options": { "binding": "SESSION" } } });
 if (manifest.sessionConfig) manifest.sessionConfig.driverModule = () => Promise.resolve().then(() => (init_cloudflare_kv_binding_DMly_2Gl(), cloudflare_kv_binding_DMly_2Gl_exports));
 
 // dist/_worker.js/index.js
@@ -36304,11 +36650,13 @@ globalThis.process.env ??= {};
 var serverIslandMap = /* @__PURE__ */ new Map();
 var _page0 = /* @__PURE__ */ __name(() => Promise.resolve().then(() => (init_image_astro(), image_astro_exports)), "_page0");
 var _page1 = /* @__PURE__ */ __name(() => Promise.resolve().then(() => (init_guess_astro(), guess_astro_exports)), "_page1");
-var _page22 = /* @__PURE__ */ __name(() => Promise.resolve().then(() => (init_index_astro(), index_astro_exports)), "_page2");
+var _page22 = /* @__PURE__ */ __name(() => Promise.resolve().then(() => (init_scrape_astro(), scrape_astro_exports)), "_page2");
+var _page32 = /* @__PURE__ */ __name(() => Promise.resolve().then(() => (init_index_astro(), index_astro_exports)), "_page3");
 var pageMap = /* @__PURE__ */ new Map([
   ["node_modules/@astrojs/cloudflare/dist/entrypoints/image-endpoint.js", _page0],
   ["src/pages/api/guess.ts", _page1],
-  ["src/pages/index.astro", _page22]
+  ["src/pages/api/scrape.ts", _page22],
+  ["src/pages/index.astro", _page32]
 ]);
 var _manifest = Object.assign(manifest, {
   pageMap,
@@ -36374,7 +36722,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env2, _ctx, middlewareCtx
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// .wrangler/tmp/bundle-HF46aa/middleware-insertion-facade.js
+// .wrangler/tmp/bundle-iY4fAN/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -36410,7 +36758,7 @@ function __facade_invoke__(request, env2, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// .wrangler/tmp/bundle-HF46aa/middleware-loader.entry.ts
+// .wrangler/tmp/bundle-iY4fAN/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class ___Facade_ScheduledController__ {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
