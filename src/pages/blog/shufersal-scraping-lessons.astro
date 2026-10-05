@@ -1,0 +1,87 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="מה למדתי מגריפת 10,000 מוצרים מהסופר | בלוג PriceGuess Israel" description="הסיפור של בניית הסקרייפר של PriceGuess: שופרסל Open API, CRON Workers, ובאגים מוזרים של מחירים שמשתנים באמצע הלילה." maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-6">
+    <a href="/blog" class="self-start text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+      ← חזרה לבלוג
+    </a>
+
+    <header class="flex flex-col gap-3 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="rounded-full bg-green-100 dark:bg-green-900/30 px-3 py-0.5 text-[11px] font-semibold text-green-600 dark:text-green-400">טכנולוגיה</span>
+        <span class="rounded-full bg-orange-100 dark:bg-orange-900/30 px-3 py-0.5 text-[11px] font-semibold text-orange-600 dark:text-orange-400">סקרייפינג</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">מה למדתי מגריפת 10,000 מוצרים מהסופר</h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">5 בפברואר 2026 · 9 דק׳ קריאה</p>
+    </header>
+
+
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="prose-custom flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <p>
+          הלב של PriceGuess הוא הנתונים. בלי מוצרים אמיתיים עם מחירים אמיתיים, המשחק הוא חסר משמעות. בפוסט הזה אני הולך לספר על איך בנינו את מערכת הסקרייפינג — ועל הבעיות המוזרות שגיליתי בנתוני מחירים של סופרמרקטים בישראל.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">איפה מגיעים הנתונים?</h2>
+        <p>
+          בישראל, יש חובה חוקית על רשתות השיווק לפרסם את המחירים שלהן בפורמט פתוח. זה נקרא "פרויקט השקיפות" של הפיקוח על המזון. הנתונים זמינים כ-XML files שמתעדכנים מספר פעמים ביום. שופרסל, הרשת הגדולה בישראל, מפרסמת את המחירים באתר פתוח.
+        </p>
+        <p>
+          אבל יש פער בין "הנתונים זמינים" ל"הנתונים שמישים". קבצי ה-XML ענקיים (חלקם מעל 100MB), והם כוללים אלפי מוצרים שלא מתאימים למשחק — כמו מוצרים בלי תמונה, מוצרים עם מחיר 0, או מוצרים שהשם שלהם הוא קוד מספרי בלבד.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">ה-CRON Worker</h2>
+        <p>
+          הסקרייפר שלנו רץ כ-Cloudflare CRON Worker — Worker שרץ באופן אוטומטי כל שעה. בכל הרצה הוא:
+        </p>
+        <ol class="list-decimal pr-5 space-y-2">
+          <li>בוחר קטגוריה אקראית (חלב, בשר, ירקות, חטיפים...)</li>
+          <li>שולף רשימה של מוצרים מהקטגוריה</li>
+          <li>מסנן מוצרים בלי תמונה, בלי מחיר, או עם שמות לא קריאים</li>
+          <li>בוחר 10 מוצרים אקראיים מהרשימה המסוננת</li>
+          <li>שומר אותם ב-D1 בטבלת <code>daily_challenges</code> עם תאריך היום</li>
+        </ol>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">באגים מוזרים שגיליתי</h2>
+
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mt-1">1. מוצרים שמשנים מחיר בלילה</h3>
+        <p>
+          חלק מהמוצרים משנים מחיר בין 00:00 ל-06:00. הסקרייפר רץ כל שעה, אז אם הוא גרף מוצר ב-23:00 עם מחיר של ₪12.90, ובבוקר המחיר כבר ₪14.90, השחקן מנסה לנחש מחיר שכבר לא נכון. הפתרון: ה-CRON שגורף את המוצרים לאתגר היומי רץ רק בין 06:00-22:00.
+        </p>
+
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mt-1">2. מוצרים עם משקל משתנה</h3>
+        <p>
+          בשר, גבינות, ופירות נמכרים לפי משקל. המחיר שמופיע ב-API הוא "מחיר לקילו" אבל מה שהלקוח משלם תלוי במשקל האריזה. זה יוצר בעיה: המחיר "אמיתי" אבל לא מה שהצרכן רגיל לשלם. הפתרון: סיננתי החוצה את כל המוצרים שנמכרים לפי משקל ולא לפי יחידה.
+        </p>
+
+        <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mt-1">3. מוצרים במבצע</h3>
+        <p>
+          מבצעים בשופרסל יכולים להוריד מחיר ב-50% או יותר. אם הסקרייפר גורף מוצר במבצע, השחקן מקבל מוצר שנראה "נורמלי" אבל עם מחיר חצי ממה שהוא ציפה. הפתרון: אני לוקח את המחיר הרגיל (לפני הנחה) כשזמין, ואת מחיר המבצע רק כ-fallback.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הדוגמא הכי מצחיקה</h2>
+        <p>
+          פעם אחת, הסקרייפר גרף מוצר עם השם "שקית ניילון גדולה" ומחיר של ₪0.30. שחקנים ניחשו ₪5, ₪10, ₪15 — אף אחד לא חשב שמוצר יכול לעלות 30 אגורות. מאז אני מסנן מוצרים עם מחיר מתחת ל-₪2.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">טיפים לסקרייפינג אחראי</h2>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>תכבדו rate limits</strong> — גם אם הנתונים פתוחים, אל תעמיסו על השרתים. הסקרייפר שלנו עושה בקשה אחת בכל הרצה.</li>
+          <li><strong>תשמרו cache</strong> — אין סיבה לגרוף את אותם נתונים פעמיים. אנחנו בודקים אם המוצר כבר קיים ב-D1 לפני שמירה.</li>
+          <li><strong>תתכוננו לשינויי API</strong> — שופרסל שינו את מבנה ה-API פעמיים מאז שהתחלנו. כל פעם שזה קורה, הסקרייפר שובר ואני צריך להתאים. לכן, יש לנו alerting ב-Cloudflare שמתריע אם ה-CRON נכשל.</li>
+          <li><strong>תסננו נתונים בקפדנות</strong> — נתונים גולמיים מלאים בזבל. עדיף פחות מוצרים באיכות גבוהה מהרבה מוצרים בעייתיים.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3">
+      <a href="/" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95">
+        🎮 נסו לנחש את המחיר
+      </a>
+      <a href="/blog" class="text-xs text-slate-400 hover:text-blue-500 transition-colors">← חזרה לכל המאמרים</a>
+    </div>
+
+  </article>
+</BaseLayout>

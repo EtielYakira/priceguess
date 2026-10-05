@@ -71,7 +71,7 @@ export default function PictureMatchRound({
     >
       {/* Round info + price */}
       <div className="flex flex-col items-center gap-3">
-        <span className="rounded-full bg-purple-100 px-3 py-1 text-xs font-bold text-purple-700">
+        <span className="rounded-full bg-neon px-3 py-1 text-xs font-bold text-neon-ink">
           סיבוב {roundNumber}/{totalRounds}
         </span>
         <div className="w-full rounded-2xl bg-white/95 dark:bg-slate-800/95 p-4 text-center shadow-lg backdrop-blur-md">
@@ -126,7 +126,7 @@ export default function PictureMatchRound({
                 !hasAnswered && !disabled ? "cursor-pointer" : "cursor-default"
               }`}
             >
-              <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 shadow-inner">
+              <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-700 shadow-inner">
                 {option.imageUrl ? (
                   <img
                     src={option.imageUrl}

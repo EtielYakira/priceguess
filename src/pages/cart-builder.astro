@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CartBuilderGame from "../components/CartBuilderGame";
+import { getStrings } from "../i18n/server";
+const strings = getStrings(Astro.request);
+
+const runtime = Astro.locals.runtime as
+  | { env?: { DB?: D1Database } }
+  | undefined;
+const db = runtime?.env?.DB;
+
+let initialItems: any[] = [];
+if (db) {
+  const rows = await db
+    .prepare(
+      `SELECT id, item_name, description, image_url, unit, target_price
+       FROM daily_challenges
+       WHERE image_url IS NOT NULL AND image_url != ''
+       ORDER BY RANDOM()
+       LIMIT 12`
+    )
+    .all();
+  if (rows.results) {
+    initialItems = rows.results.map((row) => ({
+      id: Number(row.id),
+      itemName: String(row.item_name),
+      description: row.description ? String(row.description) : null,
+      imageUrl: row.image_url ? String(row.image_url) : null,
+      unit: row.unit ? String(row.unit) : null,
+      targetPrice: Number(row.target_price),
+    }));
+  }
+}
+---
+
+<BaseLayout
+  title={`${strings.cartBuilder?.title || "בנה עגלה"} | ${strings.site.title}`}
+  description={strings.cartBuilder?.subtitle || "בנו עגלת קניות שהכי קרובה לסכום היעד - בלי לעבור אותו!"}
+>
+  <div class="flex flex-col gap-3 sm:gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h1 class="font-display text-lg font-black tracking-tight text-slate-900 dark:text-slate-100 animate-float-in">
+          {strings.cartBuilder?.title || "בנה עגלה"}
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 animate-float-in" style="animation-delay: 0.1s;">
+          {strings.cartBuilder?.subtitle || "בנו עגלת קניות קרובה ליעד!"}
+        </p>
+      </div>
+      <a
+        href="/modes"
+        class="shrink-0 rounded-xl bg-white/80 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 shadow-md backdrop-blur transition-all hover:shadow-lg"
+      >
+        ← {strings.multiplayer?.back || "חזרה"}
+      </a>
+    </div>
+  </div>
+
+  <CartBuilderGame client:load initialItems={initialItems} />
+
+  <article class="animate-float-in mt-6 rounded-2xl bg-white/80 dark:bg-slate-800/80 p-5 sm:p-6 shadow-md backdrop-blur-md" style="animation-delay: 0.3s;">
+    <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-3">איך משחקים בנה עגלה?</h2>
+    <div class="space-y-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+      <p><strong>בנה עגלה</strong> הוא כמו בלאק ג'ק, אבל עם מוצרים מהסופר! מוצג לכם סכום יעד אקראי (בין ₪100 ל-₪300) ו-12 מוצרים עם תמונות ושמות - אבל <strong>בלי מחירים</strong>.</p>
+      <p>המטרה: לבנות עגלת קניות שהסכום הכולל שלה הכי קרוב לסכום היעד, <strong>בלי לחרוג ממנו</strong>. לחצו על מוצרים כדי להוסיף או להסיר מהעגלה.</p>
+      <p>כשאתם מרגישים בטוחים, לחצו "לקופה" כדי לחשוף את המחירים! אם חרגתם מהתקציב - זה bust! אם הייתם קרובים מאוד ליעד - מושלם!</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-3">אסטרטגיות</h3>
+      <ul class="list-disc list-inside space-y-1 mr-3">
+        <li>נסו להעריך את מחיר כל מוצר לפני שאתם מוסיפים אותו</li>
+        <li>עדיף להיות מתחת ליעד מאשר לחרוג ממנו</li>
+        <li>מוצרי ירקות ופירות בודדים בדרך כלל זולים ממוצרים ארוזים</li>
+        <li>שימו לב לסוג המוצר - חטיפים וממתקים יכולים להפתיע במחיר</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,163 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getLang } from "../i18n/server";
+
+const lang = getLang(Astro.request);
+const isHe = lang === "he";
+---
+
+<BaseLayout
+  title={isHe ? "הצהרת נגישות | נחש את המחיר! - PriceGuess Israel" : "Accessibility Statement | PriceGuess Israel"}
+  description={isHe ? "הצהרת נגישות של PriceGuess Israel בהתאם לתקן ישראלי 5568 ותקנות שוויון זכויות לאנשים עם מוגבלות." : "Accessibility statement for PriceGuess Israel in accordance with Israeli Standard 5568 and WCAG 2.0."}
+  maxWidth="max-w-3xl"
+>
+  <article class="animate-float-in flex flex-col gap-8">
+    <div class="flex flex-col items-center gap-3 text-center">
+      <span class="text-5xl">♿</span>
+      <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 sm:text-4xl">
+        {isHe ? "הצהרת נגישות" : "Accessibility Statement"}
+      </h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">
+        {isHe ? "עדכון אחרון: מרץ 2026" : "Last updated: March 2026"}
+      </p>
+    </div>
+
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col gap-6 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+
+        {isHe ? (
+          <>
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">מחויבות לנגישות</h2>
+              <p>
+                PriceGuess Israel ("נחש את המחיר!") מחויב להנגשת האתר והשירותים לכלל המשתמשים, כולל אנשים עם מוגבלויות, בהתאם ל<strong>תקן ישראלי 5568</strong> (המבוסס על WCAG 2.0) ולתקנות <strong>שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות)</strong>, התשע"ג-2013.
+              </p>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">רמת הנגישות</h2>
+              <p>
+                אנו שואפים לעמוד ברמת נגישות <strong>AA</strong> של WCAG 2.0. האתר עובר בדיקות ושיפורי נגישות באופן שוטף. להלן הפעולות שנעשו:
+              </p>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">עיקרון ראשון: ניתן לתפיסה בחושים (Perceivable)</h2>
+              <ul class="list-disc pr-5 space-y-2">
+                <li><strong>טקסט חלופי לתמונות</strong> (קריטריון 1.1.1) — כל תמונות המוצרים באתר כוללות תיאור טקסטואלי חלופי (alt text) המתאר את תוכן התמונה.</li>
+                <li><strong>מבנה תוכן הגיוני</strong> (קריטריון 1.3.1) — האתר בנוי עם תגיות HTML סמנטיות: כותרות (<code>h1-h6</code>), רשימות, טפסים עם תוויות, ואזורי ניווט מוגדרים (<code>header</code>, <code>main</code>, <code>footer</code>, <code>nav</code>).</li>
+                <li><strong>סדר קריאה נכון</strong> (קריטריון 1.3.2) — רצף התוכן ב-DOM תואם לסדר החזותי. האתר תומך ב-RTL (עברית) ו-LTR (אנגלית).</li>
+                <li><strong>שימוש לא תלוי בחוש בודד</strong> (קריטריון 1.3.3) — מידע לא מועבר באמצעות צבע בלבד. למשל, תוצאות הניחוש מלוות בטקסט ("קרוב!", "רחוק!", "מדויק!"), חיצים כיווניים (↑/↓), ולא רק בצבע.</li>
+                <li><strong>צבע אינו האמצעי היחיד</strong> (קריטריון 1.4.1) — כל אינדיקציה צבעונית (ירוק/צהוב/אדום) מלווה בטקסט ו/או סמל.</li>
+                <li><strong>ניגודיות טקסט</strong> (קריטריון 1.4.3) — האתר משתמש בטוקני עיצוב עם יחסי ניגודיות של לפחות 4.5:1 לטקסט רגיל ו-3:1 לטקסט גדול, הן במצב בהיר והן במצב כהה.</li>
+                <li><strong>טקסט חי</strong> (קריטריון 1.4.5) — כל הטקסט באתר הוא טקסט HTML ולא תמונות של טקסט (למעט הלוגו).</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">עיקרון שני: ניתן לתפעול (Operable)</h2>
+              <ul class="list-disc pr-5 space-y-2">
+                <li><strong>נגישות מקלדת</strong> (קריטריון 2.1.1) — כל הפונקציות באתר נגישות באמצעות מקלדת: ניווט באמצעות Tab, הפעלת כפתורים באמצעות Enter/Space, ומעבר בין אלמנטים אינטראקטיביים.</li>
+                <li><strong>כותרת דף משמעותית</strong> (קריטריון 2.4.2) — לכל דף באתר כותרת ייחודית ומשמעותית המתארת את תוכנו.</li>
+                <li><strong>קישורים ברורים</strong> (קריטריון 2.4.4) — לכל קישור טקסט משמעותי המתאר את יעדו. אין קישורי "לחץ כאן" ללא הקשר.</li>
+                <li><strong>כותרות ותוויות משמעותיות</strong> (קריטריון 2.4.6) — כותרות ותוויות טפסים מתארות את תוכנן בצורה ברורה.</li>
+                <li><strong>אינדיקציית פוקוס</strong> (קריטריון 2.4.7) — כל אלמנט אינטראקטיבי (כפתורים, קישורים, שדות קלט) מציג מסגרת פוקוס ברורה בצבע כחול בעת ניווט במקלדת.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">התאמות נוספות</h2>
+              <ul class="list-disc pr-5 space-y-2">
+                <li><strong>מצב כהה</strong> — האתר תומך במצב כהה (Dark Mode) שמפחית סנוור ומתאים למשתמשים עם רגישות לאור.</li>
+                <li><strong>תמיכה בשפות</strong> — האתר זמין בעברית ובאנגלית, עם הגדרת <code>lang</code> ו-<code>dir</code> מתאימה בכל שפה.</li>
+                <li><strong>גופנים קריאים</strong> — האתר משתמש בגופני מערכת (system-ui) שתומכים היטב בקוראי מסך ובהגדלת טקסט.</li>
+                <li><strong>עיצוב רספונסיבי</strong> — האתר מותאם לכל גודל מסך, כולל טלפונים ניידים וטאבלטים.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">מגבלות ידועות</h2>
+              <ul class="list-disc pr-5 space-y-2">
+                <li>חלק מתמונות המוצרים מגיעות ממקורות חיצוניים וייתכן שתיאור ה-alt שלהם אינו מלא.</li>
+                <li>אנימציות CSS עשויות להפריע למשתמשים עם רגישות לתנועה. בעתיד נוסיף תמיכה ב-<code>prefers-reduced-motion</code>.</li>
+                <li>חלק מתוכן הבלוג מכיל מונחים טכניים באנגלית שלא תורגמו.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">משוב ויצירת קשר</h2>
+              <p>
+                אנו מתייחסים ברצינות לנגישות האתר ומשתפרים באופן שוטף. אם נתקלתם בבעיית נגישות או שיש לכם הצעה לשיפור, נשמח לשמוע:
+              </p>
+              <ul class="list-disc pr-5 space-y-1 mt-2">
+                <li><strong>דוא"ל:</strong> <a href="mailto:ithielyakira@gmail.com" class="text-blue-600 dark:text-blue-400 hover:underline">ithielyakira@gmail.com</a></li>
+                <li><strong>נושא:</strong> "בעיית נגישות באתר PriceGuess Israel"</li>
+              </ul>
+              <p class="mt-2">
+                אנו מתחייבים לטפל בפניות נגישות תוך 7 ימי עסקים.
+              </p>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">תקנים רלוונטיים</h2>
+              <ul class="list-disc pr-5 space-y-1">
+                <li>תקן ישראלי 5568 — נגישות תכנים באינטרנט</li>
+                <li>WCAG 2.0 רמה AA</li>
+                <li>חוק שוויון זכויות לאנשים עם מוגבלות, תשנ"ח-1998</li>
+                <li>תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013</li>
+              </ul>
+            </section>
+          </>
+        ) : (
+          <>
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">Commitment to Accessibility</h2>
+              <p>
+                PriceGuess Israel is committed to making our website and services accessible to all users, including people with disabilities, in accordance with <strong>Israeli Standard 5568</strong> (based on WCAG 2.0) and the <strong>Equal Rights for Persons with Disabilities Regulations</strong>.
+              </p>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">Accessibility Level</h2>
+              <p>
+                We strive to meet <strong>WCAG 2.0 Level AA</strong> accessibility standards. The site undergoes regular accessibility reviews and improvements.
+              </p>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">Perceivable</h2>
+              <ul class="list-disc pl-5 space-y-2">
+                <li><strong>Alt text for images</strong> (1.1.1) — All product images include descriptive alternative text.</li>
+                <li><strong>Logical content structure</strong> (1.3.1) — The site uses semantic HTML: headings, lists, labeled forms, and landmark regions (header, main, footer, nav).</li>
+                <li><strong>Correct reading order</strong> (1.3.2) — DOM order matches visual order. RTL/LTR support for Hebrew and English.</li>
+                <li><strong>Not reliant on a single sense</strong> (1.3.3, 1.4.1) — Color is never the sole indicator. Guess results include text labels and directional arrows alongside colors.</li>
+                <li><strong>Text contrast</strong> (1.4.3) — Minimum 4.5:1 contrast ratio for normal text and 3:1 for large text, in both light and dark modes.</li>
+                <li><strong>Live text</strong> (1.4.5) — All text is HTML text, not images of text (except the logo).</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">Operable</h2>
+              <ul class="list-disc pl-5 space-y-2">
+                <li><strong>Keyboard accessible</strong> (2.1.1) — All functionality is accessible via keyboard: Tab navigation, Enter/Space activation.</li>
+                <li><strong>Meaningful page titles</strong> (2.4.2) — Each page has a unique, descriptive title.</li>
+                <li><strong>Clear link text</strong> (2.4.4) — All links have meaningful text describing their destination.</li>
+                <li><strong>Meaningful headings and labels</strong> (2.4.6) — Headings and form labels clearly describe their content.</li>
+                <li><strong>Visible focus indicator</strong> (2.4.7) — All interactive elements show a clear blue focus ring when navigated via keyboard.</li>
+              </ul>
+            </section>
+
+            <section>
+              <h2 class="mb-3 text-lg font-bold text-slate-900 dark:text-slate-100">Contact</h2>
+              <p>
+                If you encounter an accessibility issue, please contact us at:
+                <a href="mailto:ithielyakira@gmail.com" class="text-blue-600 dark:text-blue-400 hover:underline">ithielyakira@gmail.com</a>
+              </p>
+              <p class="mt-2">We commit to addressing accessibility inquiries within 7 business days.</p>
+            </section>
+          </>
+        )}
+      </div>
+    </div>
+  </article>
+</BaseLayout>

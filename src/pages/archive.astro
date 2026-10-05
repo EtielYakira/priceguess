@@ -13,7 +13,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
 <BaseLayout title="ארכיון אתגרים | נחש את המחיר!" description="שחקו אתגרים מימים קודמים בנחש את המחיר. צפו בהיסטוריה שלכם ושחקו אתגרים שפספסתם." maxWidth="max-w-3xl">
   <div class="animate-float-in flex flex-col items-center gap-3 text-center">
     <span class="text-5xl" style="animation: wiggle 2s ease-in-out infinite;">📚</span>
-    <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100 sm:text-4xl">ארכיון אתגרים</h1>
+    <h1 class="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">ארכיון אתגרים</h1>
     <p class="text-sm text-slate-500 dark:text-slate-400">שחק אתגרים מימים קודמים</p>
   </div>
 
@@ -24,7 +24,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
       <p class="text-base font-medium text-slate-600 dark:text-slate-300">יש להתחבר כדי לשחק אתגרים ישנים</p>
       <a
         href="/api/auth/login"
-        class="mt-4 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
+        class="mt-4 inline-flex items-center gap-2 h-12 rounded-xl bg-neon text-neon-ink px-6 py-3 text-sm font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95"
       >
         התחבר עם Google
       </a>

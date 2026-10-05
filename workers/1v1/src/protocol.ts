@@ -11,7 +11,7 @@ export type WinReason =
   | "opponent_disconnected"
   | "timeout";
 
-export type GameVariant = "classic" | "best_of_3" | "best_of_5" | "picture_match";
+export type GameVariant = "classic" | "best_of_3" | "best_of_5" | "picture_match" | "higher_lower" | "drag_sort" | "cart_builder";
 
 // ── Client → Server ──
 
@@ -40,10 +40,28 @@ export type ClientPing = {
   type: "ping";
 };
 
+export type ClientHigherLowerAnswer = {
+  type: "higher_lower_answer";
+  answer: "higher" | "lower";
+};
+
+export type ClientDragSortAnswer = {
+  type: "drag_sort_answer";
+  placements: Record<number, "below" | "above">; // challengeId -> placement
+};
+
+export type ClientCartBuilderAnswer = {
+  type: "cart_builder_answer";
+  selectedIds: number[]; // challengeIds in cart
+};
+
 export type ClientMessage =
   | ClientJoin
   | ClientGuess
   | ClientPictureMatchAnswer
+  | ClientHigherLowerAnswer
+  | ClientDragSortAnswer
+  | ClientCartBuilderAnswer
   | ClientRematchRequest
   | ClientPing;
 
@@ -196,6 +214,59 @@ export type ServerError = {
   message: string;
 };
 
+export type ServerHigherLowerRound = {
+  type: "higher_lower_round";
+  roundNumber: number;
+  totalRounds: number;
+  knownItem: { itemName: string; imageUrl: string | null; price: number };
+  unknownItem: { itemName: string; imageUrl: string | null };
+  scores: Record<string, number>;
+};
+
+export type ServerHigherLowerResult = {
+  type: "higher_lower_result";
+  correctAnswer: "higher" | "lower";
+  unknownPrice: number;
+  playerAnswers: Record<string, "higher" | "lower">;
+  playerCorrect: Record<string, boolean>;
+  scores: Record<string, number>;
+};
+
+export type ServerDragSortRound = {
+  type: "drag_sort_round";
+  roundNumber: number;
+  totalRounds: number;
+  threshold: number;
+  items: { challengeId: number; itemName: string; imageUrl: string | null }[];
+  scores: Record<string, number>;
+};
+
+export type ServerDragSortResult = {
+  type: "drag_sort_result";
+  correctPlacements: Record<number, "below" | "above">;
+  playerScores: Record<string, number>; // correct count this round
+  prices: Record<number, number>; // challengeId -> price
+  scores: Record<string, number>;
+};
+
+export type ServerCartBuilderRound = {
+  type: "cart_builder_round";
+  target: number;
+  items: { challengeId: number; itemName: string; imageUrl: string | null }[];
+  timeLimit: number; // seconds
+  scores: Record<string, number>;
+};
+
+export type ServerCartBuilderResult = {
+  type: "cart_builder_result";
+  target: number;
+  playerTotals: Record<string, number>;
+  playerItems: Record<string, number[]>;
+  prices: Record<number, number>;
+  winner: string | null;
+  scores: Record<string, number>;
+};
+
 export type ServerMessage =
   | ServerRoomState
   | ServerOpponentJoined
@@ -208,6 +279,12 @@ export type ServerMessage =
   | ServerPong
   | ServerPictureMatchRound
   | ServerPictureMatchResult
+  | ServerHigherLowerRound
+  | ServerHigherLowerResult
+  | ServerDragSortRound
+  | ServerDragSortResult
+  | ServerCartBuilderRound
+  | ServerCartBuilderResult
   | ServerRoundResult
   | ServerRematchRequested
   | ServerRematchAccepted
@@ -225,6 +302,10 @@ export const FRIEND_ROOM_TIMEOUT_MS = 90_000;
 export const INACTIVITY_TIMEOUT_MS = 12_000;
 export const PICTURE_MATCH_ROUNDS = 10;
 export const PICTURE_MATCH_OPTIONS = 4;
+export const HIGHER_LOWER_ROUNDS = 10;
+export const DRAG_SORT_ITEMS = 8;
+export const CART_BUILDER_ITEMS = 12;
+export const CART_BUILDER_TIME_LIMIT = 30; // seconds
 
 // Helper: how many round wins needed for a variant
 export function roundsToWin(variant: GameVariant): number {
@@ -241,6 +322,9 @@ export function maxRounds(variant: GameVariant): number {
     case "best_of_3": return 3;
     case "best_of_5": return 5;
     case "picture_match": return PICTURE_MATCH_ROUNDS;
+    case "higher_lower": return HIGHER_LOWER_ROUNDS;
+    case "drag_sort": return 1; // single round
+    case "cart_builder": return 1; // single round
     default: return 1;
   }
 }

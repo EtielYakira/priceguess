@@ -1,16 +1,20 @@
 import type { FormEvent } from "react";
 import { useEffect, useMemo, useState } from "react";
-import { animated, useTransition } from "@react-spring/web";
+import { animated } from "@react-spring/web";
 import confetti from "canvas-confetti";
 import { useWebHaptics } from "web-haptics/react";
 import {
   useSpringIn,
-  useScaleBounce,
   usePopIn,
-  SPRING_CONFIGS,
+  useCountUp,
 } from "../hooks/useAnimations";
 import ShareButton from "./ShareButton";
+import ImageShareButton from "./ImageShareButton";
+import ConveyorStage from "./ConveyorStage";
+import VerdictBanner from "./VerdictBanner";
 import { generateDailyShareText } from "../lib/share";
+import { getVerdict } from "../lib/verdict";
+import { getCostOfLivingLabel, type MeterTone } from "../lib/cost-of-living";
 import { t } from "../i18n/t";
 
 type GuessResult = {
@@ -46,16 +50,27 @@ export default function GuessGame({
   const [attempts, setAttempts] = useState<GuessResult[]>([]);
   const [status, setStatus] = useState<"playing" | "won" | "lost">("playing");
   const [error, setError] = useState<string | null>(null);
-  const [isPricePopupOpen, setIsPricePopupOpen] = useState(false);
   const [isImageBroken, setIsImageBroken] = useState(false);
   const [alreadyPlayed, setAlreadyPlayed] = useState(false);
+  const [shake, setShake] = useState(false);
+  const [stamping, setStamping] = useState(false);
+
+  // Wordle-style shake on invalid input — auto-clears after the animation.
+  const triggerShake = () => {
+    setShake(true);
+    window.setTimeout(() => setShake(false), 520);
+  };
+
+  // "Ka-ching" stamp press on a valid guess — auto-clears after the animation.
+  const triggerStamp = () => {
+    setStamping(true);
+    window.setTimeout(() => setStamping(false), 300);
+  };
 
   const { trigger: haptic } = useWebHaptics({ showSwitch: false });
+  const [, setJustFinished] = useState(false);
 
-  // Track whether the game just finished this session (vs restored from storage)
-  const [justFinished, setJustFinished] = useState(false);
-
-  // ── B1: Restore daily game state from localStorage ──
+  // ── Restore daily game state from localStorage ──
   useEffect(() => {
     const storageKey = `priceguess_daily_${challengeDate}`;
     try {
@@ -73,39 +88,39 @@ export default function GuessGame({
     } catch { /* ignore corrupt data */ }
   }, [challengeDate]);
 
-  // ── Spring animations (all hoisted to top level) ──
+  // ── Spring animations ──
   const cardSpring = useSpringIn(0);
-  const gameAreaSpring = useSpringIn(150);
-  const loginCtaSpring = useSpringIn(300);
-  const [btnStyle, btnBounce] = useScaleBounce();
-  const popupSpring = usePopIn(0);
+  const gameAreaSpring = useSpringIn(100);
+  const loginCtaSpring = useSpringIn(200);
+  const statusSpring = usePopIn(200);
 
-  // Guess row transitions
-  const guessTransitions = useTransition(attempts, {
-    keys: (_item: GuessResult, index: number) => index,
-    from: { opacity: 0, transform: "translateX(-20px) scale(0.95)" },
-    enter: { opacity: 1, transform: "translateX(0px) scale(1)" },
-    config: SPRING_CONFIGS.bouncy,
-    trail: 50,
-  });
-
-  const remainingAttempts = MAX_ATTEMPTS - attempts.length;
+  // ── Latest verdict for bombastic banner ──
+  const latestAttempt = attempts[attempts.length - 1] ?? null;
+  const verdict = useMemo(() => {
+    if (!latestAttempt) return null;
+    return getVerdict({
+      deltaPct: latestAttempt.deltaPct,
+      direction: latestAttempt.direction,
+      isCorrect: latestAttempt.isCorrect,
+      isLost: status === "lost",
+      seed: `${challengeDate}:${attempts.length}`,
+    });
+  }, [latestAttempt, status, challengeDate, attempts.length]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-
-    if (status !== "playing") {
-      return;
-    }
+    if (status !== "playing") return;
 
     const guessValue = Number(guessInput);
     if (!Number.isFinite(guessValue) || guessValue <= 0) {
       setError(t("game.invalidNumber"));
+      triggerShake();
+      haptic("error");
       return;
     }
 
-    btnBounce();
+    triggerStamp();
 
     const normalizedGuess = roundToCents(guessValue);
     const normalizedTarget = roundToCents(targetPrice);
@@ -115,14 +130,7 @@ export default function GuessGame({
     const proximity = Math.abs(deltaPct) <= 15 ? "near" : "far";
     const direction = delta < 0 ? "up" : "down";
 
-    const result: GuessResult = {
-      guessValue: normalizedGuess,
-      deltaPct,
-      direction,
-      proximity,
-      isCorrect,
-    };
-
+    const result: GuessResult = { guessValue: normalizedGuess, deltaPct, direction, proximity, isCorrect };
     const nextAttempts = [...attempts, result];
     setAttempts(nextAttempts);
     setGuessInput("");
@@ -143,148 +151,148 @@ export default function GuessGame({
       haptic(proximity === "near" ? "light" : "warning");
     }
 
-    // B1: Persist daily game state to localStorage
     try {
-      localStorage.setItem(
-        `priceguess_daily_${challengeDate}`,
-        JSON.stringify({ attempts: nextAttempts, status: nextStatus })
-      );
-    } catch { /* quota exceeded etc */ }
+      localStorage.setItem(`priceguess_daily_${challengeDate}`, JSON.stringify({ attempts: nextAttempts, status: nextStatus }));
+    } catch { /* quota exceeded */ }
 
     if (isLoggedIn) {
-      await persistGuess({
-        challengeDate,
-        guessValue: normalizedGuess,
-        attemptIndex: nextAttempts.length,
-        isCorrect,
-        deltaPct,
-      });
+      const dbChallengeDate = challengeDate.replace(/^archive_/, "");
+      await persistGuess({ challengeDate: dbChallengeDate, guessValue: normalizedGuess, attemptIndex: nextAttempts.length, isCorrect, deltaPct });
     }
   };
 
-  const statusMessage = useMemo(() => {
-    if (status === "won") {
-      return t("game.won");
-    }
-    if (status === "lost") {
-      return t("game.lost", { price: targetPrice.toFixed(2) });
-    }
-    return null;
-  }, [status, targetPrice]);
-
-  useEffect(() => {
-    if (status === "lost" && justFinished) {
-      setIsPricePopupOpen(true);
-    }
-  }, [status, justFinished]);
-
-  // Status message spring
-  const statusSpring = usePopIn(200);
+  const shareText = generateDailyShareText(attempts, status === "won", challengeDate);
+  const revealing = status === "won" || status === "lost";
 
   return (
-    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      {/* Product Card */}
-      <animated.header
-        style={{
-          ...cardSpring,
-          border: "3px solid transparent",
-          backgroundImage: "linear-gradient(var(--color-bg-card, white), var(--color-bg-card, white)), linear-gradient(135deg, #2563eb, #60a5fa, #2563eb)",
-          backgroundOrigin: "border-box",
-          backgroundClip: "padding-box, border-box",
-        }}
-        className="relative overflow-hidden rounded-3xl bg-white/90 dark:bg-slate-800/90 p-6 text-center shadow-xl backdrop-blur-md"
-      >
-        <div className="flex flex-col items-center gap-4">
-          <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-50 to-blue-50 shadow-inner ring-2 ring-blue-100">
-            {imageUrl && !isImageBroken ? (
-              <img
-                src={imageUrl}
-                alt={itemName}
-                className="h-full w-full rounded-2xl object-cover transition-transform duration-500 hover:scale-110"
-                loading="lazy"
-                onError={() => setIsImageBroken(true)}
-              />
-            ) : (
-              <svg
-                className="h-16 w-16 text-blue-300"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <path d="M16 10a4 4 0 01-8 0" />
-              </svg>
-            )}
+    <section className="mx-auto flex w-full max-w-md flex-col gap-3">
+      {/* ── Product Card (compact, horizontal) ── */}
+      <ConveyorStage>
+        <animated.header
+          style={cardSpring}
+          className="relative overflow-hidden rounded-2xl border-2 border-neon bg-[var(--color-bg-card-solid)] dark:bg-surface p-3 sm:p-4 shadow-lg neon-glow"
+        >
+          <div className="flex items-center gap-3">
+            {/* Product image with scanner overlay on load */}
+            <div className={`scanner-overlay flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-bg-subtle)] dark:bg-[var(--color-bg-elevated)] shadow-inner ring-1 ring-[var(--color-border)] dark:ring-[var(--color-border-card)] transition-all duration-300 ${
+              revealing ? "h-24 w-24 sm:h-28 sm:w-28" : "h-20 w-20 sm:h-24 sm:w-24"
+            }`}>
+              {imageUrl && !isImageBroken ? (
+                <img src={imageUrl} alt={itemName} className="h-full w-full rounded-xl object-cover" loading="lazy" onError={() => setIsImageBroken(true)} />
+              ) : (
+                <svg className="h-10 w-10 text-[var(--color-text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <path d="M16 10a4 4 0 01-8 0" />
+                </svg>
+              )}
+            </div>
+            <div className="flex flex-col items-start gap-0.5 min-w-0">
+              <h2 className={`font-bold leading-tight text-[var(--color-text-primary)] line-clamp-2 transition-all duration-300 ${
+                revealing ? "text-lg sm:text-xl" : "text-sm sm:text-base"
+              }`}>{itemName}</h2>
+              {description && <p className={`text-[var(--color-text-secondary)] line-clamp-1 ${
+                revealing ? "text-xs sm:text-sm" : "text-[11px]"
+              }`}>{description}</p>}
+              {unit && (
+                <span className={`mt-0.5 inline-block rounded-full bg-neon/15 px-2 py-0.5 font-bold text-[color:var(--color-accent)] ${
+                  revealing ? "text-xs" : "text-[10px]"
+                }`}>{unit}</span>
+              )}
+            </div>
           </div>
-          <div className="space-y-2">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{itemName}</h2>
-            {description && (
-              <p className="text-sm text-slate-600 dark:text-slate-400">{description}</p>
-            )}
-            {unit && (
-              <span className="inline-block rounded-full bg-gradient-to-r from-blue-100 to-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
-                {unit}
-              </span>
-            )}
+          {/* Decorative bottom stripe — lime price-ticker accent */}
+          <div className="absolute bottom-0 left-0 right-0 flex h-1">
+            <div className="flex-1 bg-neon" />
+            <div className="flex-1 bg-blue-500" />
+            <div className="flex-1 bg-neon" />
+            <div className="flex-1 bg-blue-500" />
+            <div className="flex-1 bg-neon" />
           </div>
-        </div>
-      </animated.header>
+        </animated.header>
+      </ConveyorStage>
 
-      {/* Game Area */}
+      {/* ── Game Area ── */}
       <animated.div
         style={gameAreaSpring}
-        className="rounded-3xl bg-white/90 dark:bg-slate-800/90 p-6 text-center shadow-xl backdrop-blur-md"
+        className="rounded-2xl bg-[var(--color-bg-card-solid)] dark:bg-[var(--color-bg-card)] p-3 sm:p-4 shadow-lg backdrop-blur-md"
       >
-        {/* Attempts indicator */}
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-sm font-medium text-slate-500 dark:text-slate-400">{t("game.attemptsRemaining")}</span>
-          <div className="flex items-center gap-2.5" dir="ltr">
+        {/* Compact attempt dots */}
+        <div className="mb-2 flex items-center justify-between px-0.5">
+          <span className="text-[10px] font-bold text-[var(--color-text-muted)] tracking-wider uppercase">
+            {t("game.attemptsRemaining")}
+          </span>
+          <div className="flex items-center gap-1">
             {Array.from({ length: MAX_ATTEMPTS }).map((_, i) => (
               <span
                 key={i}
-                className={`h-3.5 w-3.5 rounded-full transition-all duration-500 ${
+                className={`h-2 w-2 rounded-full transition-all duration-300 ${
                   i < attempts.length
                     ? attempts[i].isCorrect
-                      ? "bg-emerald-500 scale-125 shadow-md shadow-emerald-200"
+                      ? "bg-emerald-500 scale-125"
                       : attempts[i].proximity === "near"
-                        ? "bg-amber-400 scale-110 shadow-md shadow-amber-200"
-                        : "bg-red-400 scale-110 shadow-md shadow-red-200"
-                    : "bg-slate-200 dark:bg-slate-600"
+                        ? "bg-amber-400 scale-110"
+                        : "bg-red-400 scale-110"
+                    : i === attempts.length && status === "playing"
+                      ? "bg-neon animate-pulse shadow-[0_0_8px_var(--color-accent-glow)]"
+                      : "bg-[var(--color-border-input)] dark:bg-[var(--color-border)]"
                 }`}
               />
             ))}
           </div>
         </div>
 
-        {/* Guess rows */}
-        <div className="mt-6 space-y-3">
-          {attempts.length === 0 ? (
-            <p className="text-sm text-slate-400 dark:text-slate-500">
-              {t("game.noGuessesYet", { max: MAX_ATTEMPTS })}
-            </p>
-          ) : (
-            guessTransitions((style, attempt) => (
-              <animated.div style={style}>
-                <GuessRow attempt={attempt} />
-              </animated.div>
-            ))
-          )}
+        {/* 6 Guess Slots — compact, tight spacing */}
+        <div className="space-y-1.5">
+          {Array.from({ length: MAX_ATTEMPTS }).map((_, i) => {
+            const attempt = attempts[i];
+            const isActive = i === attempts.length && status === "playing";
+
+            if (attempt) {
+              return <CompactGuessRow key={i} attempt={attempt} index={i + 1} />;
+            }
+
+            return (
+              <div
+                key={i}
+                className={`flex items-center justify-between rounded-xl border px-3 py-2 transition-all duration-200 ${
+                  isActive
+                    ? "border-neon bg-neon/10 neon-glow"
+                    : "border-dashed border-slate-200 dark:border-slate-700 bg-transparent"
+                }`}
+              >
+                <span className={`text-sm font-mono font-bold ${
+                  isActive ? "text-[color:var(--color-accent)]" : "text-[var(--color-border-input)] dark:text-[var(--color-border)]"
+                }`}>
+                  ₪—.——
+                </span>
+                <span className={`flex h-6 w-6 items-center justify-center rounded-md text-[10px] font-bold ${
+                  isActive
+                    ? "bg-neon text-neon-ink"
+                    : "bg-[var(--color-bg-subtle)] dark:bg-[var(--color-bg-elevated)] text-[var(--color-text-muted)]"
+                }`}>
+                  {i + 1}
+                </span>
+              </div>
+            );
+          })}
         </div>
 
-        {/* Input form */}
-        <form className="mt-6 flex flex-col gap-3" onSubmit={handleSubmit}>
-          <label className="text-sm font-medium text-slate-600 dark:text-slate-400">
-            {t("game.guessPrompt")}
-          </label>
-          <div className="mx-auto flex w-full max-w-md items-center gap-3">
+        {/* Bombastic verdict — shown after each guess while playing */}
+        {verdict && status === "playing" && (
+          <div className="mt-2.5">
+            <VerdictBanner verdict={verdict} compact />
+          </div>
+        )}
+
+        {/* Input — inline, compact */}
+        {status === "playing" && (
+          <form
+            className={`mt-2.5 flex items-center gap-2 ${shake ? "animate-wordle-shake" : ""}`}
+            onSubmit={handleSubmit}
+          >
             <div className="relative flex-1">
-              <span className="pointer-events-none absolute top-1/2 start-4 -translate-y-1/2 text-lg font-semibold text-slate-400 dark:text-slate-500">
-                ₪
-              </span>
+              <span className="pointer-events-none absolute top-1/2 start-3 -translate-y-1/2 font-mono text-base font-bold text-[color:var(--color-accent)]">₪</span>
               <input
                 type="number"
                 inputMode="decimal"
@@ -292,88 +300,82 @@ export default function GuessGame({
                 min="0"
                 value={guessInput}
                 onChange={(event) => setGuessInput(event.target.value)}
-                className="w-full rounded-2xl border-2 border-blue-200 dark:border-blue-700 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 py-3 ps-10 pe-4 text-center text-lg shadow-sm transition-all duration-300 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200 focus:shadow-md disabled:bg-slate-50 dark:disabled:bg-slate-800"
+                aria-label={t("game.guessPrompt")}
+                className="h-12 w-full rounded-xl border-2 border-[var(--color-border-input)] bg-[var(--color-bg-input)] text-[var(--color-text-primary)] ps-8 pe-2 text-center font-mono text-base font-extrabold shadow-sm transition-all focus:border-neon focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-glow)]"
                 placeholder="14.90"
-                disabled={status !== "playing"}
+                autoFocus
               />
             </div>
-            <animated.button
+            <button
               type="submit"
-              style={btnStyle}
-              className="rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-3 text-base font-bold text-white shadow-md transition-all duration-300 hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:shadow-none disabled:hover:scale-100"
-              disabled={status !== "playing"}
+              className={`btn-tag h-12 min-w-[88px] shrink-0 text-base ${stamping ? "is-stamping" : ""}`}
             >
               {t("game.guessButton")}
-            </animated.button>
-          </div>
-          {error && <p className="text-sm font-medium text-red-500">{error}</p>}
-        </form>
+            </button>
+          </form>
+        )}
+        {error && <p className="mt-1 text-center text-[10px] font-medium text-red-500 dark:text-red-400">{error}</p>}
 
-        {/* Status message */}
-        {statusMessage && (
-          <animated.p
-            style={statusSpring}
-            className={`mt-5 rounded-2xl px-4 py-3 text-sm font-semibold ${
-              status === "won"
-                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-                : "bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400"
-            }`}
-          >
-            {statusMessage}
-          </animated.p>
+        {/* Result — printed thermal receipt */}
+        {status === "won" && (
+          <animated.div style={statusSpring} className="mt-2.5">
+            <ReceiptReveal
+              tone="win"
+              heading={t("game.won")}
+              emoji="🎉"
+              targetPrice={targetPrice}
+              unit={unit}
+              itemName={itemName}
+              challengeDate={challengeDate}
+              verdict={verdict}
+            />
+          </animated.div>
+        )}
+        {status === "lost" && (
+          <animated.div style={statusSpring} className="mt-2.5">
+            <ReceiptReveal
+              tone="lose"
+              heading={t("game.correctPrice")}
+              emoji="🧾"
+              targetPrice={targetPrice}
+              unit={unit}
+              itemName={itemName}
+              challengeDate={challengeDate}
+              verdict={verdict}
+            />
+          </animated.div>
         )}
 
-        {/* Share + Play 1v1 CTA after game ends */}
-        {(status === "won" || status === "lost") && (
-          <div className="mt-4 flex flex-col items-center gap-3">
-            <ShareButton
-              text={generateDailyShareText(attempts, status === "won", challengeDate)}
-            />
-            {alreadyPlayed && (
-              <p className="text-xs text-slate-400 dark:text-slate-500">{t("game.alreadyPlayed")}</p>
-            )}
-            <a
-              href="/1v1"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
-            >
+        {/* Share + CTA */}
+        {revealing && (
+          <div className="mt-3 flex flex-col items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <ShareButton text={shareText} />
+              <ImageShareButton
+                itemName={itemName}
+                unit={unit}
+                imageUrl={imageUrl && !isImageBroken ? imageUrl : null}
+                targetPrice={targetPrice}
+                attempts={attempts.map((a) => ({ isCorrect: a.isCorrect, proximity: a.proximity }))}
+                status={status as "won" | "lost"}
+                challengeDate={challengeDate}
+                verdictText={verdict ? t(verdict.i18nKey) : ""}
+                shareText={shareText}
+              />
+            </div>
+            {alreadyPlayed && <p className="text-[10px] text-slate-400 dark:text-slate-500">{t("game.alreadyPlayed")}</p>}
+            <a href="/1v1" className="btn-tag text-xs">
               ⚔️ {t("game.playAgainCta")}
             </a>
           </div>
         )}
       </animated.div>
 
-      {/* Loss popup */}
-      {isPricePopupOpen && status === "lost" && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-6 backdrop-blur-md">
-          <animated.div
-            style={popupSpring}
-            className="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-800 p-8 text-center shadow-2xl"
-          >
-            <p className="text-xs font-semibold tracking-widest text-slate-400 dark:text-slate-500">
-              {t("game.correctPrice")}
-            </p>
-            <p className="mt-3 text-4xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
-              ₪{targetPrice.toFixed(2)}
-            </p>
-            {unit && (
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("game.perUnit", { unit })}</p>
-            )}
-            <button
-              type="button"
-              className="mt-6 w-full rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-3 text-sm font-bold text-white shadow-md transition-all duration-300 hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
-              onClick={() => setIsPricePopupOpen(false)}
-            >
-              {t("game.closeButton")}
-            </button>
-          </animated.div>
-        </div>
-      )}
-
       {/* Login CTA */}
       {!isLoggedIn && (
         <animated.div
           style={loginCtaSpring}
-          className="rounded-3xl border-2 border-dashed border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-900/30 p-5 text-center text-sm font-medium text-blue-700 dark:text-blue-400 transition-all duration-300 hover:border-blue-300 hover:bg-blue-50"
+          className="rounded-xl border-2 border-dashed border-neon/30 bg-neon/5 p-3 text-center text-xs font-semibold text-[color:var(--color-accent)]"
         >
           {t("game.loginCta")}
         </animated.div>
@@ -382,61 +384,168 @@ export default function GuessGame({
   );
 }
 
-function GuessRow({ attempt }: { attempt: GuessResult }) {
+/* ── Price ticker reveal — spring count-up (stiffness 100, damping 15) ── */
+function RevealPrice({ price, className }: { price: number; className?: string }) {
+  const val = useCountUp(price, { decimals: 2, config: { tension: 100, friction: 15 } });
+  return (
+    <animated.p className={className}>
+      ₪<animated.span>{val}</animated.span>
+    </animated.p>
+  );
+}
+
+/* ── Printed thermal-receipt reveal — torn edges, barcode, count-up total ── */
+function ReceiptReveal({
+  tone,
+  heading,
+  emoji,
+  targetPrice,
+  unit,
+  itemName,
+  challengeDate,
+  verdict,
+}: {
+  tone: "win" | "lose";
+  heading: string;
+  emoji: string;
+  targetPrice: number;
+  unit: string | null;
+  itemName: string;
+  challengeDate: string;
+  verdict: ReturnType<typeof getVerdict> | null;
+}) {
+  const isWin = tone === "win";
+  const dateLabel = challengeDate.replace(/^archive_/, "");
+  const glow = isWin
+    ? "drop-shadow(0 0 22px var(--color-accent-glow))"
+    : "drop-shadow(0 0 16px rgba(248,113,113,0.4))";
+  const ink = isWin ? "text-[color:var(--color-accent)]" : "text-red-500 dark:text-red-400";
+  const headingCls = isWin ? "neon-text" : "text-red-600 dark:text-red-400";
+  const priceCls = isWin
+    ? "neon-text"
+    : "text-red-600 dark:text-red-300 [text-shadow:0_0_18px_rgba(248,113,113,0.4)]";
+  const ruleStyle = isWin ? undefined : { borderColor: "rgba(248,113,113,0.45)" };
+  const barcodeCls = isWin ? "text-[color:var(--color-accent)]" : "text-slate-400 dark:text-slate-500";
+
+  return (
+    <div className={`mx-auto max-w-xs ${isWin ? "animate-kaching" : "animate-sticker-peel"}`} style={{ filter: glow }}>
+      <div className="receipt receipt-print px-6 pb-5 pt-6 text-center">
+        <p className={`font-mono text-[10px] uppercase tracking-[0.28em] opacity-80 ${ink}`}>
+          {t("game.receiptLabel")}
+        </p>
+        <div className="mt-1 text-3xl leading-none">{emoji}</div>
+        <h3 className={`mt-1 font-display text-2xl sm:text-3xl font-black uppercase tracking-tight ${headingCls}`}>
+          {heading}
+        </h3>
+
+        <hr className="receipt-rule my-3" style={ruleStyle} />
+
+        <div className="flex items-baseline justify-between gap-2 text-start">
+          <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">{itemName}</span>
+          {unit && (
+            <span className="shrink-0 font-mono text-[10px] text-slate-400 dark:text-slate-500">
+              {t("game.perUnit", { unit })}
+            </span>
+          )}
+        </div>
+
+        <p className={`mt-3 font-mono text-[10px] uppercase tracking-[0.2em] opacity-70 ${ink}`}>
+          {t("game.receiptTotal")}
+        </p>
+        <RevealPrice
+          price={targetPrice}
+          className={`mt-0.5 font-mono text-6xl sm:text-7xl font-extrabold leading-none tracking-tight ${priceCls}`}
+        />
+
+        {verdict && (
+          <div className="mt-3">
+            <VerdictBanner verdict={verdict} />
+          </div>
+        )}
+
+        <hr className="receipt-rule my-3" style={ruleStyle} />
+        <div className={`barcode mx-auto w-3/4 ${barcodeCls}`} aria-hidden="true" />
+        <p className="mt-2 font-mono text-[9px] tracking-wider text-slate-400 dark:text-slate-500">
+          {dateLabel} · {t("game.receiptThanks")}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/* ── Compact Guess Row ── */
+function CompactGuessRow({ attempt, index }: { attempt: GuessResult; index: number }) {
   const isClose = attempt.proximity === "near";
 
-  const cardStyle = attempt.isCorrect
-    ? "border-emerald-200 bg-emerald-50 dark:border-emerald-700 dark:bg-emerald-900/30"
+  const bgClass = attempt.isCorrect
+    ? "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-900/30"
     : isClose
-      ? "border-amber-200 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/30"
-      : "border-red-200 bg-red-50 dark:border-red-700 dark:bg-red-900/30";
-
-  const label = attempt.isCorrect
-    ? t("game.exact")
-    : isClose
-      ? t("game.close")
-      : t("game.far");
+      ? "border-amber-300 bg-amber-50 dark:border-amber-600 dark:bg-amber-900/30"
+      : "border-red-300 bg-red-50 dark:border-red-600 dark:bg-red-900/30";
 
   const labelColor = attempt.isCorrect
-    ? "text-emerald-600"
+    ? "text-emerald-600 dark:text-emerald-400"
     : isClose
-      ? "text-amber-600"
-      : "text-red-600";
+      ? "text-amber-600 dark:text-amber-400"
+      : "text-red-600 dark:text-red-400";
 
   const indicatorClass = attempt.isCorrect
-    ? "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-emerald-200"
+    ? "bg-emerald-500 text-white"
     : isClose
-      ? "bg-gradient-to-br from-amber-300 to-amber-500 text-white shadow-amber-200"
-      : "bg-gradient-to-br from-red-400 to-red-600 text-white shadow-red-200";
+      ? "bg-amber-400 text-white"
+      : "bg-red-500 text-white";
 
+  const label = attempt.isCorrect ? t("game.exact") : isClose ? t("game.close") : t("game.far");
   const directionText = !attempt.isCorrect
-    ? attempt.direction === "up"
-      ? t("game.priceHigher")
-      : t("game.priceLower")
+    ? attempt.direction === "up" ? t("game.priceHigher") : t("game.priceLower")
     : null;
+
+  const meter = getCostOfLivingLabel({
+    deltaPct: attempt.deltaPct,
+    direction: attempt.direction,
+    isCorrect: attempt.isCorrect,
+  });
+  const meterToneClass = meterPillClass(meter.tone);
 
   return (
     <div
-      className={`mx-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 shadow-md transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 ${cardStyle}`}
+      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 shadow-sm transition-all duration-200 ${bgClass}`}
+      style={{ animation: "price-slap 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both" }}
     >
-      <div className="text-start">
-        <p className="text-lg font-bold text-slate-900 dark:text-slate-100">
-          ₪{attempt.guessValue.toFixed(2)}
-        </p>
-        <p className={`text-xs font-semibold ${labelColor}`}>
-          {label}
-          {directionText && (
-            <span className="ms-1 font-normal text-slate-400 dark:text-slate-500">({directionText})</span>
-          )}
-        </p>
+      <div className="flex items-center gap-2 min-w-0">
+        <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${indicatorClass}`}>
+          {attempt.isCorrect ? "✓" : attempt.direction === "up" ? "↑" : "↓"}
+        </span>
+        <div className="text-start min-w-0">
+          <p className="text-sm font-bold text-[var(--color-text-primary)] font-mono">₪{attempt.guessValue.toFixed(2)}</p>
+          <p className={`text-[10px] font-semibold leading-tight ${labelColor}`}>
+            {label}
+            {directionText && <span className="ms-1 font-normal text-[var(--color-text-muted)]">({directionText})</span>}
+          </p>
+        </div>
       </div>
-      <span
-        className={`${indicatorClass} flex h-10 w-10 items-center justify-center rounded-xl text-lg font-bold shadow-md`}
-      >
-        {attempt.isCorrect ? "✓" : attempt.direction === "up" ? "↑" : "↓"}
-      </span>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <span
+          className={`rounded-full px-2 py-1 text-[10px] font-bold whitespace-nowrap ${meterToneClass}`}
+          title={t(meter.i18nKey)}
+        >
+          {t(meter.i18nKey)}
+        </span>
+        <span className="text-[10px] font-bold text-[var(--color-text-muted)]">#{index}</span>
+      </div>
     </div>
   );
+}
+
+function meterPillClass(tone: MeterTone): string {
+  switch (tone) {
+    case "win":
+      return "bg-emerald-500 text-white";
+    case "near":
+      return "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200";
+    case "far":
+      return "bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200";
+  }
 }
 
 async function persistGuess(payload: {
@@ -447,39 +556,17 @@ async function persistGuess(payload: {
   deltaPct: number;
 }) {
   try {
-    await fetch("/api/guess", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    // Ignore persistence errors for gameplay flow.
-  }
+    await fetch("/api/guess", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+  } catch { /* Ignore persistence errors */ }
 }
 
 function triggerConfetti() {
-  confetti({
-    particleCount: 80,
-    spread: 60,
-    origin: { y: 0.7 },
-    colors: ["#2563eb", "#60a5fa", "#f59e0b", "#10b981", "#3b82f6"],
-  });
+  const bodega = ["#ccff00", "#aadb00", "#2563eb", "#60a5fa", "#ffffff"];
+  confetti({ particleCount: 90, spread: 65, origin: { y: 0.7 }, colors: bodega });
   setTimeout(() => {
-    confetti({
-      particleCount: 60,
-      spread: 100,
-      origin: { y: 0.6, x: 0.3 },
-      colors: ["#2563eb", "#60a5fa", "#f59e0b"],
-    });
-    confetti({
-      particleCount: 60,
-      spread: 100,
-      origin: { y: 0.6, x: 0.7 },
-      colors: ["#10b981", "#3b82f6", "#f59e0b"],
-    });
-  }, 300);
+    confetti({ particleCount: 65, spread: 110, origin: { y: 0.6, x: 0.25 }, colors: ["#ccff00", "#aadb00", "#60a5fa"] });
+    confetti({ particleCount: 65, spread: 110, origin: { y: 0.6, x: 0.75 }, colors: ["#2563eb", "#ccff00", "#ffffff"] });
+  }, 280);
 }
 
 function roundToCents(value: number) {

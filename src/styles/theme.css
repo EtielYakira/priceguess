@@ -1,134 +1,143 @@
 /* ══════════════════════════════════════════════════════════
-   PriceGuess Israel – Semantic Design Tokens
+   PriceGuess Israel – "Neon Bodega" Design Tokens
+
+   Identity: a late-night Israeli מכולת / bodega — deep slate
+   night, an electric-lime neon sign buzzing over the price tags,
+   and the blue supermarket-conveyor identity kept as a calmer
+   secondary. High-contrast, high-energy, unmistakably *not*
+   generic AI-template.
 
    Principles:
    • Semantic tokens — no "blue button", just --color-primary
-   • Light mode: off-white bg, deep text, shadows for depth
-   • Dark mode: dark gray bg (#121212+), lighter elevated surfaces,
-     desaturated colors, minimal shadows
-   • No pure black or pure white anywhere
-   • Contrast ratios: 4.5:1+ for body text, 3:1+ for large text
+   • Lime (--color-accent) is the HERO: primary CTAs, the active
+     guess, winning states, neon glows. Used sparingly so it pops.
+   • Blue (--color-secondary) keeps the conveyor/supermarket DNA.
+   • Dark mode is the star: near-black slate base, charcoal panels.
+   • Light mode = "daytime bodega": warm off-white, same lime energy.
+   • No pure black / pure white. No purple→blue AI gradients.
    ══════════════════════════════════════════════════════════ */
 
 /* ═══════════════════════════════════════════
-   LIGHT MODE
+   LIGHT MODE — "daytime bodega"
    ═══════════════════════════════════════════ */
 :root {
-  /* ── Brand ── */
-  --color-primary: #2563eb;          /* blue-600 – main actions, links */
+  /* ── Accent / HERO (electric super-lime) ── */
+  --color-accent: #5b8c00;            /* lime, darkened for AA text on light */
+  --color-accent-vivid: #aadb00;      /* the real neon — for glows/fills on dark chips */
+  --color-accent-ink: #1a2b00;        /* near-black olive — text ON lime fills */
+  --color-accent-glow: rgba(170, 219, 0, 0.45);
+
+  /* ── Brand / secondary (conveyor blue) ── */
+  --color-primary: #2563eb;          /* blue-600 – secondary actions, links */
   --color-primary-light: #60a5fa;    /* blue-400 – hover accents */
   --color-primary-dark: #1d4ed8;     /* blue-700 – pressed states */
 
-  /* ── Surfaces (depth via shadows) ── */
-  --color-bg-body: #2563eb;          /* brand gradient behind page */
-  --color-bg-page: #f8fafc;          /* off-white page — not #fff */
-  --color-bg-card: rgba(255, 255, 255, 0.92);
+  /* ── Surfaces ── */
+  --color-bg-body: #0b0f12;          /* deep slate behind the page frame */
+  --color-bg-page: #f6f7f4;          /* warm off-white — faint lime cast */
+  --color-bg-card: rgba(255, 255, 255, 0.94);
   --color-bg-card-solid: #ffffff;
   --color-bg-input: #ffffff;
-  --color-bg-header: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #1e40af 100%);
-  --color-bg-footer: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
-  --color-bg-subtle: #eff6ff;        /* blue-50 – soft tinted bg */
-  --color-bg-elevated: #ffffff;       /* cards float above page */
+  --color-bg-header: #0b0f12;        /* dark bodega bar even in light mode */
+  --color-bg-footer: #11161b;
+  --color-bg-subtle: #eef4e0;        /* soft lime-tinted bg */
+  --color-bg-elevated: #ffffff;
 
-  /* ── Text (deep dark, not pure black) ── */
-  --color-text-primary: #1e293b;     /* slate-800 – body text */
-  --color-text-secondary: #475569;   /* slate-600 – secondary */
-  --color-text-muted: #94a3b8;       /* slate-400 – hints, captions */
-  --color-text-inverse: #f8fafc;     /* on dark surfaces */
+  /* ── Text ── */
+  --color-text-primary: #14181d;     /* near-black slate */
+  --color-text-secondary: #455160;
+  --color-text-muted: #8a97a6;
+  --color-text-inverse: #f6f7f4;
 
-  /* ── Status (saturated ok for light mode) ── */
-  --color-correct: #059669;          /* emerald-600 */
-  --color-correct-bg: #ecfdf5;
-  --color-correct-border: #a7f3d0;
-  --color-near: #d97706;             /* amber-600 */
-  --color-near-bg: #fffbeb;
-  --color-near-border: #fde68a;
+  /* ── Status ── */
+  --color-correct: #3f7d00;          /* lime-leaning green — ties to accent */
+  --color-correct-bg: #eef7da;
+  --color-correct-border: #b6dd6e;
+  --color-near: #b45309;             /* amber-700 */
+  --color-near-bg: #fff7ed;
+  --color-near-border: #fdba74;
   --color-far: #dc2626;              /* red-600 */
   --color-far-bg: #fef2f2;
   --color-far-border: #fecaca;
 
   /* ── Borders ── */
-  --color-border: #e2e8f0;           /* slate-200 */
-  --color-border-card: rgba(226, 232, 240, 0.6);
-  --color-border-input: #bfdbfe;     /* blue-200 */
-  --color-border-input-focus: #3b82f6; /* blue-500 */
+  --color-border: #e3e6df;
+  --color-border-card: rgba(200, 208, 190, 0.6);
+  --color-border-input: #cdd6c0;
+  --color-border-input-focus: var(--color-accent);
 
-  /* ── Shadows (depth hierarchy in light mode) ── */
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+  /* ── Shadows ── */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.05);
   --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.06);
-  --shadow-glow: 0 0 20px rgba(37, 99, 235, 0.1);
+  --shadow-glow: 0 0 24px var(--color-accent-glow);
 
-  /* ── Typography ── */
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* ── Typography ── (font stacks live in @theme in global.css) */
 
   /* ── Radii ── */
   --radius-card: 1.5rem;
   --radius-button: 1rem;
   --radius-input: 1rem;
 
-  /* ── Title gradient (on dark header) ── */
-  --gradient-title-from: #ffffff;
-  --gradient-title-to: #bfdbfe;      /* blue-200 */
-
   /* ── Overlay ── */
-  --color-overlay: rgba(15, 23, 42, 0.45);
+  --color-overlay: rgba(11, 15, 18, 0.5);
 }
 
 /* ═══════════════════════════════════════════
-   DARK MODE
-   Elevated surfaces are LIGHTER (not darker).
-   Colors are desaturated to avoid harsh neon.
-   Shadows are minimal — depth from surface color.
+   DARK MODE — "Neon Bodega" (the star)
+   Near-black slate base, charcoal panels, lime
+   neon that genuinely glows.
    ═══════════════════════════════════════════ */
 .dark {
-  /* ── Brand (desaturated + lighter for visibility on dark bg) ── */
+  /* ── Accent / HERO ── */
+  --color-accent: #ccff00;            /* electric super-lime — full neon on dark */
+  --color-accent-vivid: #ccff00;
+  --color-accent-ink: #0b0f12;        /* slate ink ON lime fills */
+  --color-accent-glow: rgba(204, 255, 0, 0.5);
+
+  /* ── Brand / secondary ── */
   --color-primary: #60a5fa;          /* blue-400 – softer on dark */
-  --color-primary-light: #93c5fd;    /* blue-300 – hover */
-  --color-primary-dark: #3b82f6;     /* blue-500 – pressed */
+  --color-primary-light: #93c5fd;
+  --color-primary-dark: #3b82f6;
 
-  /* ── Surfaces (lighter = more elevated) ── */
-  --color-bg-body: #0f172a;          /* slate-900 – deepest layer */
-  --color-bg-page: #1e293b;          /* slate-800 – main surface */
-  --color-bg-card: rgba(51, 65, 85, 0.7);  /* slate-700/70 – elevated */
-  --color-bg-card-solid: #334155;    /* slate-700 – cards sit above page */
-  --color-bg-input: #1e293b;         /* same as page, recessed feel */
-  --color-bg-header: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #172554 100%);
-  --color-bg-footer: linear-gradient(135deg, #172554 0%, #0f172a 100%);
-  --color-bg-subtle: rgba(96, 165, 250, 0.08); /* tinted hint */
-  --color-bg-elevated: #475569;      /* slate-600 – modals, tooltips */
+  /* ── Surfaces ── */
+  --color-bg-body: #07090b;          /* deepest — behind everything */
+  --color-bg-page: #0b0f12;          /* atmospheric dark slate (the base) */
+  --color-bg-card: rgba(30, 38, 47, 0.7);   /* charcoal panel */
+  --color-bg-card-solid: #1e262f;    /* deep charcoal — inactive keypads/cards */
+  --color-bg-input: #11161b;
+  --color-bg-header: #07090b;
+  --color-bg-footer: #05070a;
+  --color-bg-subtle: rgba(204, 255, 0, 0.07);
+  --color-bg-elevated: #283038;
 
-  /* ── Text (off-white primary, light gray secondary) ── */
-  --color-text-primary: #e2e8f0;     /* slate-200 – not pure white */
-  --color-text-secondary: #94a3b8;   /* slate-400 – secondary */
-  --color-text-muted: #64748b;       /* slate-500 – hints, captions */
-  --color-text-inverse: #1e293b;
+  /* ── Text ── */
+  --color-text-primary: #eef2e6;     /* warm off-white */
+  --color-text-secondary: #9aa6b2;
+  --color-text-muted: #5f6b78;
+  --color-text-inverse: #0b0f12;
 
-  /* ── Status (desaturated for dark mode) ── */
-  --color-correct: #34d399;          /* emerald-400 – slightly muted */
-  --color-correct-bg: rgba(6, 78, 59, 0.3);
-  --color-correct-border: rgba(52, 211, 153, 0.3);
-  --color-near: #fbbf24;             /* amber-400 */
+  /* ── Status (desaturated for dark) ── */
+  --color-correct: #aef000;          /* lime-green, ties to accent */
+  --color-correct-bg: rgba(120, 160, 0, 0.16);
+  --color-correct-border: rgba(174, 240, 0, 0.35);
+  --color-near: #fbbf24;
   --color-near-bg: rgba(120, 53, 15, 0.3);
-  --color-near-border: rgba(251, 191, 36, 0.3);
-  --color-far: #f87171;              /* red-400 – softer than red-500 */
-  --color-far-bg: rgba(153, 27, 27, 0.3);
+  --color-near-border: rgba(251, 191, 36, 0.32);
+  --color-far: #f87171;
+  --color-far-bg: rgba(153, 27, 27, 0.28);
   --color-far-border: rgba(248, 113, 113, 0.3);
 
-  /* ── Borders (subtle, visible but not harsh) ── */
-  --color-border: #475569;           /* slate-600 */
-  --color-border-card: rgba(100, 116, 139, 0.3);
-  --color-border-input: #475569;
-  --color-border-input-focus: #60a5fa;
+  /* ── Borders ── */
+  --color-border: #283038;
+  --color-border-card: rgba(120, 140, 160, 0.18);
+  --color-border-input: #2c3742;
+  --color-border-input-focus: var(--color-accent);
 
-  /* ── Shadows (minimal — depth via surface color, not shadow) ── */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-card-hover: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-glow: 0 0 20px rgba(96, 165, 250, 0.08);
-
-  /* ── Title gradient ── */
-  --gradient-title-from: #93c5fd;    /* blue-300 */
-  --gradient-title-to: #bfdbfe;      /* blue-200 */
+  /* ── Shadows ── */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 2px 10px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 28px var(--color-accent-glow);
 
   /* ── Overlay ── */
-  --color-overlay: rgba(0, 0, 0, 0.65);
+  --color-overlay: rgba(0, 0, 0, 0.72);
 }

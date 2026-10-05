@@ -1,5 +1,5 @@
 import type { GameVariant } from "./protocol";
-import { PICTURE_MATCH_OPTIONS, PICTURE_MATCH_ROUNDS, maxRounds } from "./protocol";
+import { PICTURE_MATCH_OPTIONS, PICTURE_MATCH_ROUNDS, HIGHER_LOWER_ROUNDS, DRAG_SORT_ITEMS, CART_BUILDER_ITEMS, maxRounds } from "./protocol";
 
 export { GameRoom } from "./game-room";
 export { Matchmaker } from "./matchmaker";
@@ -129,7 +129,7 @@ export default {
 // ── Helpers ──
 
 function parseVariant(raw: string | null): GameVariant {
-  const valid: GameVariant[] = ["classic", "best_of_3", "best_of_5", "picture_match"];
+  const valid: GameVariant[] = ["classic", "best_of_3", "best_of_5", "picture_match", "higher_lower", "drag_sort", "cart_builder"];
   if (raw && valid.includes(raw as GameVariant)) return raw as GameVariant;
   return "classic";
 }
@@ -197,6 +197,16 @@ async function getChallengesForVariant(db: D1Database, variant: GameVariant): Pr
     case "picture_match": {
       // Need PICTURE_MATCH_ROUNDS * PICTURE_MATCH_OPTIONS items (10 rounds × 4 options = 40)
       return getRandomChallenges(db, PICTURE_MATCH_ROUNDS * PICTURE_MATCH_OPTIONS);
+    }
+    case "higher_lower": {
+      // Need 2 items per round × 10 rounds, but items shift (need 11 total: pairs overlap)
+      return getRandomChallenges(db, HIGHER_LOWER_ROUNDS + 1);
+    }
+    case "drag_sort": {
+      return getRandomChallenges(db, DRAG_SORT_ITEMS);
+    }
+    case "cart_builder": {
+      return getRandomChallenges(db, CART_BUILDER_ITEMS);
     }
   }
 }

@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ request, locals }) => {
         COUNT(DISTINCT challenge_date) as days_played,
         MIN(attempt_index) as best_attempt
        FROM guesses
-       WHERE user_id = ? AND is_correct = 1`,
+       WHERE user_id = ?`,
     )
     .bind(sessionUser.id)
     .first();

@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import DragSortGame from "../components/DragSortGame";
+import { getStrings } from "../i18n/server";
+const strings = getStrings(Astro.request);
+
+const runtime = Astro.locals.runtime as
+  | { env?: { DB?: D1Database } }
+  | undefined;
+const db = runtime?.env?.DB;
+
+let initialItems: any[] = [];
+if (db) {
+  const rows = await db
+    .prepare(
+      `SELECT id, item_name, description, image_url, unit, target_price
+       FROM daily_challenges
+       WHERE image_url IS NOT NULL AND image_url != ''
+       ORDER BY RANDOM()
+       LIMIT 8`
+    )
+    .all();
+  if (rows.results) {
+    initialItems = rows.results.map((row) => ({
+      id: Number(row.id),
+      itemName: String(row.item_name),
+      description: row.description ? String(row.description) : null,
+      imageUrl: row.image_url ? String(row.image_url) : null,
+      unit: row.unit ? String(row.unit) : null,
+      targetPrice: Number(row.target_price),
+    }));
+  }
+}
+---
+
+<BaseLayout
+  title={`${strings.dragSort?.title || "מיין לפי מחיר"} | ${strings.site.title}`}
+  description={strings.dragSort?.subtitle || "סדרו מוצרים לפי מחיר - מעל או מתחת לסכום מסוים!"}
+>
+  <div class="flex flex-col gap-3 sm:gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h1 class="font-display text-lg font-black tracking-tight text-slate-900 dark:text-slate-100 animate-float-in">
+          {strings.dragSort?.title || "מיין לפי מחיר"}
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 animate-float-in" style="animation-delay: 0.1s;">
+          {strings.dragSort?.subtitle || "סדרו מוצרים - מעל או מתחת לסכום!"}
+        </p>
+      </div>
+      <a
+        href="/modes"
+        class="shrink-0 rounded-xl bg-white/80 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 shadow-md backdrop-blur transition-all hover:shadow-lg"
+      >
+        ← {strings.multiplayer?.back || "חזרה"}
+      </a>
+    </div>
+  </div>
+
+  <DragSortGame client:load initialItems={initialItems} />
+
+  <article class="animate-float-in mt-6 rounded-2xl bg-white/80 dark:bg-slate-800/80 p-5 sm:p-6 shadow-md backdrop-blur-md" style="animation-delay: 0.3s;">
+    <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-3">איך משחקים מיין לפי מחיר?</h2>
+    <div class="space-y-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+      <p>במשחק <strong>מיין לפי מחיר</strong> מוצג סף מחיר (למשל ₪15) ו-8 מוצרים מהסופרמרקט. המשימה שלכם: לסווג כל מוצר - האם מחירו <strong>מתחת</strong> לסף או <strong>מעל</strong> הסף?</p>
+      <p>לחצו על כפתור "מתחת" או "מעל" כדי למקם כל מוצר באזור הנכון. אם טעיתם, לחצו על המוצר באזור כדי להעביר אותו לצד השני.</p>
+      <p>אחרי שמיקמתם את כל 8 המוצרים, לחצו "בדוק" כדי לראות כמה צדקתם. המחיר האמיתי של כל מוצר נחשף בתוצאות!</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-3">טיפים</h3>
+      <ul class="list-disc list-inside space-y-1 mr-3">
+        <li>נסו לזכור מחירים מהקניות האחרונות שלכם בסופר</li>
+        <li>מוצרים עם אריזות גדולות לא תמיד יקרים יותר</li>
+        <li>בכל סיבוב מופיעים מוצרים וסף מחיר חדשים לגמרי</li>
+        <li>אפשר לשחק סיבובים אינסופיים ולצבור ניקוד!</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

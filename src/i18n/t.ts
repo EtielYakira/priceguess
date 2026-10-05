@@ -1,10 +1,24 @@
-import strings from "./he.json";
+import he from "./he.json";
+import en from "./en.json";
+
+const langs = { he, en } as const;
+type Lang = keyof typeof langs;
+
+function getCurrentLang(): Lang {
+  if (typeof document !== "undefined") {
+    return document.documentElement.lang === "en" ? "en" : "he";
+  }
+  return "he";
+}
 
 /**
- * Tiny i18n lookup. Access Hebrew strings by dot-separated path.
+ * i18n lookup. Access strings by dot-separated path.
  * Supports {var} interpolation: t("game.lost", { price: "14.90" })
+ * Language is determined by <html lang="..."> attribute.
  */
 export function t(path: string, vars?: Record<string, string | number>): string {
+  const lang = getCurrentLang();
+  const strings = langs[lang];
   const keys = path.split(".");
   let value: unknown = strings;
   for (const key of keys) {

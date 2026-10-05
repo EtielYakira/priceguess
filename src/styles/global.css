@@ -1,6 +1,33 @@
 @import "tailwindcss";
 @import "./theme.css";
 
+/* ── Dark mode: class-based (.dark on <html>), not OS media query ── */
+@variant dark (&:where(.dark, .dark *));
+
+/* ══════════════════════════════════════════════════════════
+   Tailwind theme tokens — fonts + "neon" accent utilities.
+   Fonts are static (same in light/dark). The neon color is
+   declared `inline` so the generated utilities emit `var(...)`
+   and therefore follow the light/dark token swap in theme.css.
+   ══════════════════════════════════════════════════════════ */
+@theme {
+  /* Whole-site UI font (expressive, great for numbers + Hebrew via Rubik) */
+  --font-sans: "Bricolage Grotesque", "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Prices, currency, ticks — structural mono. Existing `font-mono` adopts this. */
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+  /* Dramatic editorial serif for reveal moments — `font-display` */
+  --font-display: "Fraunces", "Rubik", Georgia, serif;
+}
+
+@theme inline {
+  --color-neon: var(--color-accent);
+  --color-neon-vivid: var(--color-accent-vivid);
+  --color-neon-ink: var(--color-accent-ink);
+  --color-ink: var(--color-text-primary);
+  --color-surface: var(--color-bg-card-solid);
+  --color-input: var(--color-bg-input);
+}
+
 /* ── Shared Keyframes ── */
 
 @keyframes float-in {
@@ -9,8 +36,25 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px rgba(37, 99, 235, 0.15); }
-  50% { box-shadow: 0 0 40px rgba(37, 99, 235, 0.3); }
+  0%, 100% { box-shadow: 0 0 18px var(--color-accent-glow); }
+  50% { box-shadow: 0 0 42px var(--color-accent-glow); }
+}
+
+/* Neon sign flicker-pulse for the lime hero accent */
+@keyframes neon-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px var(--color-accent), 0 0 16px var(--color-accent-glow); }
+  50% { box-shadow: 0 0 0 1px var(--color-accent), 0 0 34px var(--color-accent-glow); }
+}
+
+/* Wordle-style sharp horizontal shake for invalid guesses */
+@keyframes wordle-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-9px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+  90% { transform: translateX(2px); }
 }
 
 @keyframes wiggle {
@@ -24,6 +68,56 @@
   100% { background-position: 200% 0; }
 }
 
+/* ── Conveyor belt entry animation ── */
+
+/* LTR/default: enter from the right, settle at 0 */
+@keyframes conveyor-slide-in {
+  0%   { transform: translateX(120%) rotate(-1.5deg); opacity: 0; }
+  65%  { transform: translateX(-3%) rotate(0.8deg);  opacity: 1; }
+  100% { transform: translateX(0)   rotate(0);       opacity: 1; }
+}
+
+/* RTL: enter from the left instead */
+[dir="rtl"] .conveyor-slide {
+  animation-name: conveyor-slide-in-rtl;
+}
+@keyframes conveyor-slide-in-rtl {
+  0%   { transform: translateX(-120%) rotate(1.5deg); opacity: 0; }
+  65%  { transform: translateX(3%) rotate(-0.8deg);   opacity: 1; }
+  100% { transform: translateX(0)  rotate(0);         opacity: 1; }
+}
+
+/* Conveyor slide-in plays by default. Only disabled when the user
+   explicitly turns animations off (data-animations="off"). Using a negated
+   selector makes the animation fire even if the anti-FOUC script hasn't
+   yet set the attribute, so the first render is already animating. */
+html:not([data-animations="off"]) .conveyor-slide {
+  animation: conveyor-slide-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes belt-scroll {
+  from { background-position: 0 0; }
+  to   { background-position: 40px 0; }
+}
+
+.conveyor-belt {
+  background: repeating-linear-gradient(
+    90deg,
+    #334155 0 18px,
+    #475569 18px 22px,
+    #334155 22px 40px
+  );
+  animation: belt-scroll 0.9s linear infinite;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Belt caps (rollers) */
+.conveyor-roller {
+  background: radial-gradient(circle at 35% 35%, #94a3b8, #475569 70%);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.35);
+}
+
 /* ── Utility Classes ── */
 
 .animate-float-in {
@@ -34,9 +128,55 @@
   background: var(--color-bg-body);
 }
 
-.bg-page {
-  background: var(--color-bg-page);
-  color: var(--color-text-primary);
+/* ══════════════════════════════════════════════════════════
+   Neon Bodega backgrounds & depth
+   ══════════════════════════════════════════════════════════ */
+
+/* Fixed geometric grid — gives the board physical structure.
+   Subtle in light mode, glowing-faint in dark. */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--color-bg-page);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-text-muted) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-text-muted) 9%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.dark .bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(204, 255, 0, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(204, 255, 0, 0.05) 1px, transparent 1px);
+}
+
+/* Atmospheric lime spotlight glowing over the active item */
+.bg-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 0%, var(--color-accent-glow) 0%, transparent 58%);
+  opacity: 0.5;
+}
+.dark .bg-spotlight {
+  opacity: 0.7;
+}
+
+/* Lime neon utilities */
+.neon-glow {
+  box-shadow: 0 0 18px var(--color-accent-glow);
+}
+.neon-pulse {
+  animation: neon-pulse 2.4s ease-in-out infinite;
+}
+.neon-text {
+  color: var(--color-accent);
+  text-shadow: 0 0 18px var(--color-accent-glow);
+}
+.animate-wordle-shake {
+  animation: wordle-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
 .bg-header-gradient {
@@ -47,11 +187,19 @@
   background: var(--color-bg-footer);
 }
 
+/* Header / footer titles — solid high-contrast color. Used on the dark
+   brand-blue header/footer backgrounds, so plain white is the best choice.
+   Previously this was a gradient (white → blue-200) which disappeared on
+   lighter backgrounds — now it's a single, reliable color. */
 .title-gradient {
-  background: linear-gradient(135deg, var(--gradient-title-from), var(--gradient-title-to));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #ffffff;
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 18px rgba(204, 255, 0, 0.35);
+}
+.dark .title-gradient {
+  color: #f3ffd6; /* faint lime-white against the dark bodega bar */
+  text-shadow: 0 0 22px rgba(204, 255, 0, 0.45);
 }
 
 .shimmer-border {
@@ -71,4 +219,512 @@
 
 .card-themed:hover {
   box-shadow: var(--shadow-card-hover);
+}
+
+/* ── Unique Design Touches ── */
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(204, 255, 0, 0.3);
+}
+
+/* Page background — solid color only. No repeating-gradient textures so
+   nothing can interfere with text readability. */
+/* main is transparent so the fixed grid + spotlight show between cards;
+   the base color lives on <body> (.bodega-base). */
+.bg-page {
+  background: transparent;
+  color: var(--color-text-primary);
+  position: relative;
+  z-index: 10;
+}
+
+.bodega-base {
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+}
+
+/* Price tag clip accent */
+.price-tag-clip {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+}
+
+/* ══════════════════════════════════════════════════════════
+   Signature buttons — "Bodega price-tag" tactile system.
+   A swing-tag shaped CTA with a punched grommet eyelet, a
+   stamp-press on activation, and (for reveals) a torn thermal
+   receipt. This is the game's signature interaction language.
+   ══════════════════════════════════════════════════════════ */
+
+@keyframes tag-stamp {
+  0%   { transform: scale(1) rotate(0); }
+  30%  { transform: scale(0.84) rotate(-2deg); }
+  55%  { transform: scale(1.05) rotate(0.8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Receipt prints downward like a thermal printer feeding paper */
+@keyframes receipt-print {
+  0%   { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+
+/* The price-tag button. Points toward the inline-start (logical),
+   so it flips correctly under RTL. */
+.btn-tag {
+  --tag-point: 15px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-block: 0.7rem;
+  padding-inline-start: 1.75rem;
+  padding-inline-end: 1.2rem;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-accent-ink);
+  background: linear-gradient(145deg, var(--color-accent-vivid), var(--color-accent));
+  border: none;
+  cursor: pointer;
+  transform-origin: 0.85rem 50%;
+  clip-path: polygon(var(--tag-point) 0, 100% 0, 100% 100%, var(--tag-point) 100%, 0 50%);
+  box-shadow:
+    0 0 18px var(--color-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s ease, box-shadow 0.18s ease;
+}
+[dir="rtl"] .btn-tag {
+  clip-path: polygon(0 0, calc(100% - var(--tag-point)) 0, 100% 50%, calc(100% - var(--tag-point)) 100%, 0 100%);
+}
+/* Punched grommet eyelet near the point */
+.btn-tag::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.52rem;
+  top: 50%;
+  width: 0.62rem;
+  height: 0.62rem;
+  margin-top: -0.31rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.58));
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--color-accent-ink) 50%, transparent),
+    0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.btn-tag:hover {
+  transform: translateY(-2px) rotate(-1.4deg);
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 26px var(--color-accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.12);
+}
+.btn-tag:active {
+  transform: scale(0.94) rotate(0.6deg);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.35);
+}
+.btn-tag.is-stamping {
+  animation: tag-stamp 0.28s ease-out;
+}
+/* Larger variant for hero / primary moments */
+.btn-tag-lg {
+  font-size: 0.95rem;
+  padding-block: 0.85rem;
+  padding-inline-start: 2rem;
+  padding-inline-end: 1.5rem;
+}
+.btn-tag:disabled {
+  filter: grayscale(0.4) brightness(0.85);
+  cursor: not-allowed;
+}
+
+/* ── Thermal receipt (reveal surface) ── */
+.receipt {
+  --scallop: 9px;
+  position: relative;
+  font-family: var(--font-mono);
+  background: var(--color-bg-card-solid);
+  color: var(--color-text-primary);
+  /* Scalloped/torn top + bottom edges like a printed slip */
+  -webkit-mask:
+    radial-gradient(var(--scallop) at 50% 0, transparent 98%, #000) repeat-x top / calc(2 * var(--scallop)) var(--scallop),
+    radial-gradient(var(--scallop) at 50% 100%, transparent 98%, #000) repeat-x bottom / calc(2 * var(--scallop)) var(--scallop),
+    linear-gradient(#000, #000) no-repeat center / 100% calc(100% - 2 * var(--scallop) + 1px);
+          mask:
+    radial-gradient(var(--scallop) at 50% 0, transparent 98%, #000) repeat-x top / calc(2 * var(--scallop)) var(--scallop),
+    radial-gradient(var(--scallop) at 50% 100%, transparent 98%, #000) repeat-x bottom / calc(2 * var(--scallop)) var(--scallop),
+    linear-gradient(#000, #000) no-repeat center / 100% calc(100% - 2 * var(--scallop) + 1px);
+}
+/* Perforated divider row inside a receipt */
+.receipt-rule {
+  border: 0;
+  border-top: 1.5px dashed color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+.receipt-print {
+  animation: receipt-print 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Faux barcode strip — pseudo-random bars for receipt authenticity */
+.barcode {
+  height: 30px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 2px, transparent 2px 4px,
+    currentColor 4px 5px, transparent 5px 9px,
+    currentColor 9px 12px, transparent 12px 13px,
+    currentColor 13px 16px, transparent 16px 19px,
+    currentColor 19px 20px, transparent 20px 23px
+  );
+  opacity: 0.75;
+}
+
+/* Smooth focus ring for all interactive elements */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Selection color */
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  color: inherit;
+}
+.dark ::selection {
+  background: rgba(204, 255, 0, 0.28);
+  color: #0b0f12;
+}
+
+/* Font mono for prices */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Motion control is user-driven via the sparkle toggle in the header
+   (html[data-animations="off"]). We deliberately do NOT short-circuit
+   animations via @media (prefers-reduced-motion) because many devices have
+   that OS preference on by default (e.g., iOS Low Power Mode) and we want
+   our supermarket-conveyor identity to come through. Users who need zero
+   motion can click the toggle; their choice is persisted in localStorage. */
+
+/* User-controlled animation toggle — instant transitions when off */
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-animations="off"] .animate-float-in {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+/* Keep the conveyor belt UI visible when animations are off — only stop
+   the scrolling motion. This preserves the supermarket-checkout visual
+   identity even when the user prefers reduced motion. */
+html[data-animations="off"] .conveyor-belt {
+  animation: none !important;
+}
+html[data-animations="off"] .conveyor-slide {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+/* ══════════════════════════════════════════════════════════
+   🛒 Supermarket / Shopping animations — PriceGuess identity
+   ══════════════════════════════════════════════════════════ */
+
+/* Price sticker slap — when a guess row appears in its slot.
+   Enters from slightly above with a rotation snap, like pressing
+   a physical price sticker onto a shelf tag. */
+@keyframes price-slap {
+  0%   { transform: translateY(-18px) rotate(-2.5deg) scale(1.1); opacity: 0; }
+  45%  { transform: translateY(3px) rotate(0.6deg) scale(0.97); opacity: 1; }
+  68%  { transform: translateY(-2px) rotate(-0.2deg) scale(1.01); }
+  100% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+}
+
+/* Barcode scanner sweep — a neon laser line scanning top→bottom.
+   Applied to the product image container via .scanner-overlay::after. */
+@keyframes scanner-sweep {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translateY(200%); opacity: 0; }
+}
+
+/* Ka-ching — correct guess: celebratory spring bounce like a
+   cash register drawer popping open. */
+@keyframes kaching {
+  0%   { transform: scale(1) rotate(0); }
+  12%  { transform: scale(1.1) rotate(-1.5deg); }
+  28%  { transform: scale(1.2) rotate(1deg); }
+  44%  { transform: scale(0.97) rotate(-0.5deg); }
+  60%  { transform: scale(1.06) rotate(0.3deg); }
+  78%  { transform: scale(0.99); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Price pop — the price number springs into the receipt/slot.
+   Scales up from nothing with a blur snap like a price label
+   being printed on thermal paper. */
+@keyframes price-pop {
+  0%   { transform: scale(0.5) translateY(10px); opacity: 0; filter: blur(4px); }
+  55%  { transform: scale(1.05) translateY(-2px); opacity: 1; filter: blur(0); }
+  78%  { transform: scale(0.98) translateY(0); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Sticker peel — for verdict/result banners, a corner peels up
+   as if a price sticker is being removed. Applied to ::before pseudo. */
+@keyframes sticker-peel {
+  0%   { clip-path: inset(0 100% 0 0 round 1rem); opacity: 0; }
+  40%  { clip-path: inset(0 0% 0 0 round 1rem); opacity: 1; }
+  70%  { clip-path: inset(0 -3% 0 0 round 1rem); }
+  100% { clip-path: inset(0 0 0 0 round 1rem); opacity: 1; }
+}
+
+/* Neon scan line on product image */
+.scanner-overlay {
+  position: relative;
+  overflow: hidden;
+}
+html:not([data-animations="off"]) .scanner-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(204, 255, 0, 0.5) 25%,
+    rgba(204, 255, 0, 0.95) 50%,
+    rgba(204, 255, 0, 0.5) 75%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px rgba(204, 255, 0, 0.9), 0 0 22px rgba(204, 255, 0, 0.5);
+  animation: scanner-sweep 1.6s cubic-bezier(0.4, 0, 0.6, 1) 0.5s both;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Utility classes */
+.animate-price-slap {
+  animation: price-slap 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.animate-kaching {
+  animation: kaching 0.72s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.animate-price-pop {
+  animation: price-pop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.animate-sticker-peel {
+  animation: sticker-peel 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ══════════════════════════════════════════════════════════
+   🏪 Extended supermarket motion library
+   ══════════════════════════════════════════════════════════ */
+
+/* Leaderboard row: rises up onto the podium like a trophy being placed */
+@keyframes podium-rise {
+  0%   { transform: translateY(36px) scale(0.93); opacity: 0; filter: blur(3px); }
+  58%  { transform: translateY(-5px) scale(1.015); opacity: 1; filter: blur(0); }
+  78%  { transform: translateY(3px) scale(0.996); }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* Mode card: arrives like an item dropped into a shopping cart */
+@keyframes cart-drop-in {
+  0%   { transform: translateY(-28px) rotate(-2deg) scale(1.08); opacity: 0; }
+  52%  { transform: translateY(5px) rotate(0.6deg) scale(0.98); opacity: 1; }
+  72%  { transform: translateY(-3px) rotate(-0.2deg) scale(1.005); }
+  100% { transform: translateY(0) rotate(0) scale(1); opacity: 1; }
+}
+
+/* Medal/rank badge: stamped down with authority */
+@keyframes medal-stamp {
+  0%   { transform: scale(2.2) rotate(-12deg); opacity: 0; filter: blur(6px); }
+  42%  { transform: scale(0.88) rotate(4deg); opacity: 1; filter: blur(0); }
+  65%  { transform: scale(1.08) rotate(-1.5deg); }
+  82%  { transform: scale(0.97) rotate(0.5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Price flip: card flips like a shelf label being changed */
+@keyframes price-flip {
+  0%   { transform: perspective(700px) rotateX(-90deg) scale(0.9); opacity: 0; }
+  50%  { transform: perspective(700px) rotateX(8deg) scale(1.02); opacity: 1; }
+  75%  { transform: perspective(700px) rotateX(-3deg); }
+  100% { transform: perspective(700px) rotateX(0) scale(1); }
+}
+
+/* Checkout beep: quick scale flash when an item is "scanned" */
+@keyframes checkout-beep {
+  0%   { transform: scale(1); }
+  18%  { transform: scale(1.13) rotate(-1.2deg); }
+  36%  { transform: scale(0.93) rotate(0.8deg); }
+  60%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* Score pop: points appear with a spin like a prize wheel */
+@keyframes score-pop {
+  0%   { transform: scale(0) rotate(-24deg); opacity: 0; }
+  48%  { transform: scale(1.28) rotate(6deg); opacity: 1; }
+  70%  { transform: scale(0.91) rotate(-2.5deg); }
+  88%  { transform: scale(1.04) rotate(1deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Belt arrive: item slides in from side, like landing on the checkout belt */
+@keyframes belt-arrive {
+  0%   { transform: translateX(-90%) rotate(-1.5deg); opacity: 0; }
+  62%  { transform: translateX(4%) rotate(0.5deg); opacity: 1; }
+  80%  { transform: translateX(-1.5%) rotate(-0.1deg); }
+  100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+[dir="rtl"] .animate-belt-arrive {
+  animation-name: belt-arrive-rtl;
+}
+@keyframes belt-arrive-rtl {
+  0%   { transform: translateX(90%) rotate(1.5deg); opacity: 0; }
+  62%  { transform: translateX(-4%) rotate(-0.5deg); opacity: 1; }
+  80%  { transform: translateX(1.5%) rotate(0.1deg); }
+  100% { transform: translateX(0) rotate(0); opacity: 1; }
+}
+
+/* Tab / page section reveal */
+@keyframes tab-reveal {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Neon flicker: attention pulse for live/active elements */
+@keyframes neon-flicker {
+  0%, 88%, 100% { opacity: 1; text-shadow: 0 0 12px var(--color-accent-glow); }
+  89%            { opacity: 0.55; }
+  91%            { opacity: 1; }
+  93%            { opacity: 0.25; }
+  95%            { opacity: 1; }
+}
+
+/* Tier badge shimmer: rank aura sweep */
+@keyframes tier-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 300% center; }
+}
+
+/* Cashier sweep: horizontal neon line across a card (like a laser scanner) */
+@keyframes cashier-sweep {
+  0%   { transform: translateX(-110%); opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translateX(110%); opacity: 0; }
+}
+
+/* Hero number count-stamp: big number slams in */
+@keyframes number-slam {
+  0%   { transform: scale(1.8) translateY(-12px); opacity: 0; filter: blur(6px); }
+  45%  { transform: scale(0.92) translateY(2px); opacity: 1; filter: blur(0); }
+  68%  { transform: scale(1.04) translateY(-1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* Floating cart icon for empty states */
+@keyframes cart-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%       { transform: translateY(-10px) rotate(2deg); }
+}
+
+/* ── Animation utility classes ── */
+.animate-podium-rise   { animation: podium-rise  0.58s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-cart-drop-in  { animation: cart-drop-in 0.52s cubic-bezier(0.34, 1.4,  0.64, 1) both; }
+.animate-medal-stamp   { animation: medal-stamp  0.5s  cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-price-flip    { animation: price-flip   0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-checkout-beep { animation: checkout-beep 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-score-pop     { animation: score-pop    0.5s  cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-belt-arrive   { animation: belt-arrive  0.62s cubic-bezier(0.22, 1,    0.36, 1) both; }
+.animate-tab-reveal    { animation: tab-reveal   0.28s cubic-bezier(0.22, 1,    0.36, 1) both; }
+.animate-number-slam   { animation: number-slam  0.48s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-cart-float    { animation: cart-float   3.2s  ease-in-out infinite; }
+.animate-neon-flicker  { animation: neon-flicker 5s    ease-in-out infinite; }
+
+/* Stagger helper: set --delay on the element */
+[style*="--delay"] { animation-delay: var(--delay, 0s); }
+
+/* Cashier-sweep overlay on any .scan-on-hover:hover */
+.scan-on-hover {
+  position: relative;
+  overflow: hidden;
+}
+.scan-on-hover::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 60%;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(204, 255, 0, 0.18) 40%,
+    rgba(204, 255, 0, 0.55) 50%,
+    rgba(204, 255, 0, 0.18) 60%,
+    transparent
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+html:not([data-animations="off"]) .scan-on-hover:hover::after {
+  opacity: 1;
+  animation: cashier-sweep 0.55s cubic-bezier(0.4, 0, 0.6, 1) both;
+}
+
+/* Tier shimmer badge */
+.tier-shimmer {
+  background: linear-gradient(
+    120deg,
+    var(--tw-gradient-from, currentColor) 30%,
+    rgba(255, 255, 255, 0.55) 50%,
+    var(--tw-gradient-to, currentColor) 70%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html:not([data-animations="off"]) .tier-shimmer {
+  animation: tier-shimmer 2.8s linear infinite;
+}
+
+/* sr-only utility for skip links and screen reader text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }

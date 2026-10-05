@@ -1,0 +1,72 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="השקנו את הארכיון - שחקו אתגרים מימים קודמים! | בלוג PriceGuess Israel" description="עדכון חדש: עכשיו אפשר לשחק אתגרים ישנים בארכיון! סיפור הפיתוח, הבאגים שמצאנו, והפיצ'ר החדש שמאפשר לחזור אחורה." maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-6">
+    <!-- Back link -->
+    <a href="/blog" class="self-start text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+      ← חזרה לבלוג
+    </a>
+
+    <!-- Header -->
+    <header class="flex flex-col gap-3 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="rounded-full bg-blue-100 dark:bg-blue-900/30 px-3 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">עדכון</span>
+        <span class="rounded-full bg-emerald-100 dark:bg-emerald-900/30 px-3 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">פיצ'ר חדש</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">השקנו את הארכיון — שחקו אתגרים מימים קודמים!</h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">11 במרץ 2026 · 5 דק׳ קריאה</p>
+    </header>
+
+
+    <!-- Content -->
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="prose-custom flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <p>
+          מאז שהשקנו את נחש את המחיר, אחת הבקשות הכי שכיחות שקיבלנו היתה: "מה עם הימים שפספסתי?" היום אנחנו שמחים להכריז שהתשובה סוף סוף כאן — <strong>ארכיון האתגרים</strong>.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מה חדש?</h2>
+        <p>
+          עכשיו, כל שחקן רשום יכול לגשת לעמוד הארכיון ולשחק אתגרים מימים קודמים. הארכיון מציג את 90 הימים האחרונים, ולכל יום מוצג הסטטוס שלכם — האם כבר שיחקתם, ניצחתם או הפסדתם.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">איך זה עובד?</h2>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>כניסה לארכיון</strong> — דרך התפריט או הכפתור בתחתית העמוד. נדרשת התחברות עם Google.</li>
+          <li><strong>בחירת יום</strong> — לוח עם כל הימים האחרונים, עם סימון צבעוני: ירוק = ניצחון, צהוב = הפסד, לבן = טרם שוחק.</li>
+          <li><strong>שחק!</strong> — לחיצה על יום פותחת את אותו אתגר יומי שהופיע באותו תאריך, עם אותם 6 ניסיונות.</li>
+          <li><strong>שמירת התקדמות</strong> — התוצאות נשמרות גם בדפדפן וגם בשרת, כך שתמיד תדעו איפה אתם.</li>
+        </ul>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הבאגים ששברו את הראש</h2>
+        <p>
+          בניית הארכיון לא היתה טריוויאלית. גילינו שהמערכת שאוספת מוצרים מהסופר שומרת מספר מוצרים לכל יום, ולא אחד בלבד. זה גרם לכמה באגים מעצבנים:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>כל הימים הציגו את אותו תאריך</strong> — כי 10 מוצרים שנאספו באותו יום הופיעו כ-10 שורות נפרדות ברשימה, כולן עם אותו תאריך.</li>
+          <li><strong>אחרי ניצחון אחד, כולם הראו "הפסד"</strong> — כי כל המוצרים באותו תאריך חלקו את אותו מפתח אחסון מקומי.</li>
+          <li><strong>לחיצה על ימים שונים פתחה את אותו משחק</strong> — כי ה-API החזיר את המוצר הראשון לכל תאריך, וכל הימים היו אותו תאריך.</li>
+        </ul>
+        <p>
+          הפתרון היה לשנות את שאילתת הנתונים כך שתחזיר רק מוצר אחד לכל יום — בדיוק אותו מוצר שהופיע כאתגר היומי באותו תאריך. כך כל יום מקבל בדיוק אתגר אחד, ייחודי ונכון.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מה הלאה?</h2>
+        <p>
+          בעתיד אנחנו מתכננים להוסיף סטטיסטיקות מפורטות — כמה ימים שיחקתם ברצף, אחוז הניצחונות שלכם בארכיון, והשוואה עם שחקנים אחרים. נשאר מעודכנים!
+        </p>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex flex-col items-center gap-3">
+      <a href="/archive" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95">
+        📚 נסו את הארכיון עכשיו
+      </a>
+      <a href="/blog" class="text-xs text-slate-400 hover:text-blue-500 transition-colors">← חזרה לכל המאמרים</a>
+    </div>
+
+  </article>
+</BaseLayout>

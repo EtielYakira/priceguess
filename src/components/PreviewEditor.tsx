@@ -330,7 +330,7 @@ export default function PreviewEditor() {
           <div className="flex justify-center">
             <button
               onClick={copyCSS}
-              className="rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
+              className="rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95"
             >
               {copiedCSS ? "✓ Copied!" : "📋 Copy Both Themes as CSS"}
             </button>

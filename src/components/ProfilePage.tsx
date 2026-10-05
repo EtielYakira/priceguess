@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n/t";
 import TierBadge from "./TierBadge";
+import { TIERS, getTierForRating, getTierProgress } from "../lib/tiers";
 
 type UserProfile = {
   id: string;
@@ -23,6 +24,7 @@ type ProfileStats = {
 
 export default function ProfilePage({ user }: { user: UserProfile | null }) {
   const [stats, setStats] = useState<ProfileStats | null>(null);
+  const [showTiers, setShowTiers] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editValue, setEditValue] = useState("");
   const [editError, setEditError] = useState("");
@@ -121,7 +123,7 @@ export default function ProfilePage({ user }: { user: UserProfile | null }) {
                   maxLength={20}
                   placeholder={t("profile.usernamePlaceholder")}
                   dir="ltr"
-                  className="w-40 rounded-xl border-2 border-slate-200 dark:border-slate-700 px-3 py-2 text-center text-sm text-slate-800 dark:text-slate-200 focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200"
+                  className="w-40 rounded-xl border-2 border-slate-200 dark:border-slate-700 px-3 py-2 text-center text-base text-slate-800 dark:text-slate-200 focus:border-neon focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-glow)]"
                   autoFocus
                   disabled={saving}
                 />
@@ -131,7 +133,7 @@ export default function ProfilePage({ user }: { user: UserProfile | null }) {
                   type="button"
                   onClick={handleSave}
                   disabled={saving}
-                  className="rounded-xl bg-gradient-to-r from-green-500 to-green-400 px-4 py-1.5 text-xs font-bold text-white shadow-md hover:from-green-600 hover:to-green-500 disabled:opacity-50"
+                  className="rounded-xl bg-green-600 px-4 py-1.5 text-xs font-bold text-white shadow-md hover:bg-green-700 disabled:opacity-50"
                 >
                   {saving ? t("profile.saving") : t("profile.save")}
                 </button>
@@ -166,15 +168,25 @@ export default function ProfilePage({ user }: { user: UserProfile | null }) {
                   </svg>
                 </button>
               </div>
-              <TierBadge
-                tier={user.tier}
-                ratingPoints={user.ratingPoints}
-                size="lg"
-                showProgress
-              />
+              <button type="button" onClick={() => setShowTiers(!showTiers)} className="transition-transform hover:scale-105 active:scale-95">
+                <TierBadge
+                  tier={user.tier}
+                  ratingPoints={user.ratingPoints}
+                  size="lg"
+                  showProgress
+                />
+              </button>
+              <p className="text-[10px] text-slate-400 dark:text-slate-500 cursor-pointer" onClick={() => setShowTiers(!showTiers)}>
+                {showTiers ? "▲" : "▼"} {showTiers ? "" : t("profile.ranking")}
+              </p>
             </div>
           )}
         </div>
+
+        {/* Tiers List */}
+        {showTiers && (
+          <TiersList currentRating={user.ratingPoints} />
+        )}
       </div>
 
       {/* 1v1 Stats */}
@@ -244,6 +256,97 @@ function StatCard({
     <div className="flex flex-col items-center gap-1 rounded-2xl bg-slate-50 dark:bg-slate-700 p-4">
       <span className={`text-2xl font-bold ${color}`}>{value}</span>
       <span className="text-xs text-slate-500 dark:text-slate-400">{label}</span>
+    </div>
+  );
+}
+
+function TiersList({ currentRating }: { currentRating: number }) {
+  const currentTier = getTierForRating(currentRating);
+  const progress = getTierProgress(currentRating);
+  const isHebrew = typeof document !== "undefined" ? document.documentElement.lang !== "en" : true;
+
+  return (
+    <div className="mt-4 rounded-2xl bg-slate-50 dark:bg-slate-700/50 p-4" style={{ animation: "float-in 0.3s ease-out both" }}>
+      <h4 className="mb-3 text-center text-xs font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+        {isHebrew ? "דרגות מדורגות" : "Ranked Tiers"}
+      </h4>
+      <div className="space-y-1.5">
+        {TIERS.map((tier) => {
+          const isCurrent = tier.key === currentTier.key;
+          const isReached = currentRating >= tier.floor;
+          const isNext = !isReached && TIERS.indexOf(tier) === TIERS.indexOf(currentTier) + 1;
+
+          return (
+            <div
+              key={tier.key}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2 transition-all ${
+                isCurrent
+                  ? "ring-2 shadow-md"
+                  : isReached
+                    ? "opacity-80"
+                    : "opacity-40"
+              }`}
+              style={isCurrent ? {
+                background: `linear-gradient(135deg, ${tier.gradientFrom}15, ${tier.gradientTo}15)`,
+                ringColor: tier.gradientFrom,
+                borderColor: `${tier.gradientFrom}40`,
+                boxShadow: `0 0 12px ${tier.gradientFrom}20`,
+              } : undefined}
+            >
+              {/* Emoji */}
+              <span className="text-xl w-8 text-center shrink-0">{tier.emoji}</span>
+
+              {/* Info */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-bold ${isCurrent || isReached ? tier.color : "text-slate-400 dark:text-slate-500"}`}>
+                    {isHebrew ? tier.nameHe : tier.nameEn}
+                  </span>
+                  {isCurrent && (
+                    <span className="rounded-full bg-blue-500 px-1.5 py-0.5 text-[8px] font-bold text-white leading-none">
+                      {isHebrew ? "אתה כאן" : "YOU"}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                  {isHebrew ? tier.titleHe : tier.nameEn} · {tier.floor}+ {isHebrew ? "נק׳" : "pts"}
+                </span>
+              </div>
+
+              {/* Progress or checkmark */}
+              <div className="shrink-0 text-end">
+                {isCurrent ? (
+                  <div className="flex flex-col items-end gap-0.5">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{currentRating}</span>
+                    {tier.promotionAt !== Infinity && (
+                      <div className="flex items-center gap-1">
+                        <div className="h-1.5 w-16 rounded-full bg-slate-200 dark:bg-slate-600 overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${progress * 100}%`,
+                              background: `linear-gradient(90deg, ${tier.gradientFrom}, ${tier.gradientTo})`,
+                            }}
+                          />
+                        </div>
+                        <span className="text-[9px] text-slate-400 dark:text-slate-500">{tier.promotionAt}</span>
+                      </div>
+                    )}
+                  </div>
+                ) : isReached ? (
+                  <span className="text-emerald-500 text-sm">✓</span>
+                ) : isNext ? (
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500">
+                    {tier.floor - currentRating} {isHebrew ? "נק׳ חסרות" : "pts to go"}
+                  </span>
+                ) : (
+                  <span className="text-slate-300 dark:text-slate-600 text-sm">🔒</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,119 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="וורדל ישראלי — ניחוש בקופה! | משחק ניחוש מחירים"
+  description="ניחוש בקופה! הוא הוורדל הישראלי למחירים: משחק ניחוש מחירים יומי, 6 ניסיונות, בעברית, ללא הורדה. מחליפים מילים במחירי מוצרים מהסופר."
+  maxWidth="max-w-3xl"
+>
+  <article class="animate-float-in flex flex-col gap-6">
+    <header class="flex flex-col items-center gap-3 text-center">
+      <span class="text-5xl" style="animation: wiggle 2s ease-in-out infinite;">🛒🟩🟨🟥</span>
+      <h1 class="font-display text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
+        וורדל ישראלי: ניחוש בקופה!
+      </h1>
+      <p class="max-w-lg text-sm text-slate-500 dark:text-slate-400">
+        משחק ניחוש מחירים יומי בסגנון Wordle — בעברית, על מוצרים מהסופרמרקט הישראלי.
+      </p>
+      <a
+        href="/"
+        class="inline-flex items-center gap-2 h-11 rounded-2xl bg-neon text-neon-ink px-5 py-2.5 text-sm font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95"
+      >
+        🎯 לשחק באתגר היומי
+      </a>
+    </header>
+
+    <!-- Main content -->
+    <section class="card-themed rounded-3xl p-6 sm:p-8 flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">מה זה וורדל, ולמה הוא כל כך פופולרי?</h2>
+      <p>
+        וורדל (Wordle) הוא משחק ניחושים יומי שהפך לסנסציה עולמית ב־2022. הכלל פשוט: יש לכם 6 ניסיונות לנחש מילה בת 5 אותיות. אחרי כל ניחוש, המשחק נותן רמזים צבעוניים — ירוק אם האות במקום הנכון, צהוב אם היא במילה אבל במקום אחר, ואפור אם לא. מוצר אחד ביום, כולם מנחשים את אותה מילה, וכולם משתפים את התוצאה בסיום.
+      </p>
+      <p>
+        הקסם של וורדל הוא <strong>שילוב של משחק ניחושים מאתגר עם מסגרת יומית קצרה</strong>. שחקן לא מבלה שעות במשחק — הוא משחק דקה או שתיים, מקבל את מנת האתגר היומית שלו, ומשתף עם חברים. זה גם ממכר וגם לא גוזל זמן.
+      </p>
+
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">למה "ניחוש בקופה!" הוא הוורדל הישראלי למחירים?</h2>
+      <p>
+        ניחוש בקופה! לוקח את כל מה שעושה את וורדל ממכר ומתרגם אותו לעברית, עם טוויסט ישראלי אותנטי: <strong>במקום לנחש מילים, אתם מנחשים מחירים של מוצרים מהסופרמרקט</strong>. חלב, לחם, חטיפים, מוצרי ניקיון — כל יום מוצר אחר, וכולנו פתאום מגלים שאנחנו לא באמת יודעים כמה דברים עולים.
+      </p>
+      <p>
+        זה <strong>משחק ניחוש מחיר חינמי, ללא הורדה, בעברית, ישראלי במאה אחוז</strong>. משחק ניחושים שלוקח 60 שניות ומאתגר אתכם אחת ליום — בדיוק כמו וורדל, רק עם מחירים במקום מילים.
+      </p>
+
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">מה דומה ומה שונה מוורדל המקורי?</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-2">
+        <div class="rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 p-4 border border-emerald-200 dark:border-emerald-800">
+          <h3 class="font-bold text-emerald-700 dark:text-emerald-300 mb-2">✓ דומה לוורדל</h3>
+          <ul class="text-xs space-y-1 list-disc pr-4">
+            <li>6 ניסיונות בלבד</li>
+            <li>אתגר אחד ביום, לכולם</li>
+            <li>רמזים צבעוניים (ירוק/צהוב/אדום)</li>
+            <li>ניתן לשתף את התוצאה באימוג'י</li>
+            <li>דקה או שתיים של משחק</li>
+            <li>חינמי, ללא הרשמה חובה</li>
+          </ul>
+        </div>
+        <div class="rounded-2xl bg-blue-50 dark:bg-blue-900/20 p-4 border border-blue-200 dark:border-blue-800">
+          <h3 class="font-bold text-blue-700 dark:text-blue-300 mb-2">⚡ שונה ומיוחד</h3>
+          <ul class="text-xs space-y-1 list-disc pr-4">
+            <li>מחירים אמיתיים, לא מילים</li>
+            <li>עברית, RTL, ישראלי</li>
+            <li>מוצרים מסופרסל אונליין</li>
+            <li>חצים (↑/↓) שמראים אם המחיר גבוה/נמוך</li>
+            <li>מצב 1v1 בזמן אמת</li>
+            <li>מערכת דירוג וליגות</li>
+            <li>עוד 4 מצבי משחק נוספים</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">איך משחקים? (דוגמה)</h2>
+      <p>
+        נניח שהמוצר היומי הוא "מרשמלו טוויסטר 150 גרם". אתם לא יודעים כמה הוא עולה — אף אחד לא יודע בדיוק, ובזה הקסם. מנחשים ₪20. המשחק עונה: "אדום, יותר נמוך" (חץ למטה). מנסים ₪10. המשחק עונה: "צהוב, יותר גבוה". ככה, ניסיון אחר ניסיון, אתם מתקרבים. אחרי 6 ניסיונות — או שמצאתם את המחיר המדויק, או שהמשחק חושף אותו לכם.
+      </p>
+      <p>
+        בדיוק כמו בוורדל — כל ניסיון הוא מידע. בסוף המשחק תוכלו לשתף את התוצאה בפורמט אימוג'י (🟩🟨🟥⬜️) ולהתחרות בחברים.
+      </p>
+
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">למה ניחוש מחירים זה כיף?</h2>
+      <p>
+        כולנו חושבים שאנחנו יודעים כמה דברים עולים — עד שמבקשים מאיתנו לנחש. יוקר המחיה בישראל הפך את מחירי הסופר לנושא שכולם מדברים עליו, אבל האמת היא שרובנו קונים בתחושה, לא בידע. ניחוש בקופה! הופך את זה למשחק ניחושים חכם: אתם משפרים את האינטואיציה הצרכנית שלכם תוך כדי הנאה.
+      </p>
+
+      <h2 class="text-xl font-bold text-slate-900 dark:text-slate-100">מעבר לאתגר היומי: עוד מצבי משחק</h2>
+      <p>
+        שלא כמו וורדל הקלאסי שמציע רק מצב אחד, אצלנו תמצאו גם:
+      </p>
+      <ul class="list-disc pr-5 space-y-1">
+        <li><strong>1v1 מולטיפלייר</strong> — משחק ניחוש מחיר בזמן אמת נגד חבר או שחקן אקראי</li>
+        <li><strong>גבוה או נמוך</strong> — שורת מוצרים רצה, אתם מחליטים אם המחיר של הבא גבוה או נמוך</li>
+        <li><strong>מיון מחירים</strong> — מסדרים 5 מוצרים מהזול ליקר</li>
+        <li><strong>בניית עגלה</strong> — מתקרבים כמה שיותר לתקציב נתון</li>
+        <li><strong>ארכיון</strong> — משחקים אתגרים מימים קודמים שפספסתם</li>
+      </ul>
+
+      <div class="flex flex-wrap justify-center gap-3 pt-4">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 h-11 rounded-2xl bg-neon text-neon-ink px-5 py-2.5 text-sm font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95"
+        >
+          🎯 אתגר יומי
+        </a>
+        <a
+          href="/modes"
+          class="inline-flex items-center gap-2 rounded-2xl bg-white dark:bg-slate-800 px-5 py-2.5 text-sm font-bold text-blue-600 dark:text-blue-400 shadow-md ring-1 ring-blue-200 dark:ring-blue-800 transition-all hover:shadow-lg active:scale-95"
+        >
+          🎮 כל מצבי המשחק
+        </a>
+        <a
+          href="/1v1"
+          class="inline-flex items-center gap-2 rounded-2xl bg-white dark:bg-slate-800 px-5 py-2.5 text-sm font-bold text-blue-600 dark:text-blue-400 shadow-md ring-1 ring-blue-200 dark:ring-blue-800 transition-all hover:shadow-lg active:scale-95"
+        >
+          ⚔️ 1v1
+        </a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

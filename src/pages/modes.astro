@@ -1,0 +1,125 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getStrings } from "../i18n/server";
+const strings = getStrings(Astro.request);
+
+const modes = [
+  {
+    icon: "🎯",
+    title: strings.modes?.daily || "אתגר יומי",
+    desc: strings.modes?.dailyDesc || "כל יום מוצר חדש - נחשו את המחיר ב-6 ניסיונות!",
+    href: "/",
+    accent: "#ccff00",
+    border: "border-[var(--color-accent)]",
+    iconBg: "bg-[color-mix(in_srgb,#ccff00_12%,transparent)]",
+    tag: "יומי",
+  },
+  {
+    icon: "⬆️⬇️",
+    title: strings.modes?.higherLower || "גבוה או נמוך",
+    desc: strings.modes?.higherLowerDesc || "איזה מוצר יקר יותר? בחרו נכון והגדילו את הרצף!",
+    href: "/higher-lower",
+    accent: "#10b981",
+    border: "border-emerald-400/40 dark:border-emerald-600/40",
+    iconBg: "bg-emerald-50 dark:bg-emerald-900/20",
+    tag: "רצף",
+  },
+  {
+    icon: "🔀",
+    title: strings.modes?.dragSort || "מיין לפי מחיר",
+    desc: strings.modes?.dragSortDesc || "סדרו מוצרים - מעל או מתחת לסכום מסוים!",
+    href: "/drag-sort",
+    accent: "#f59e0b",
+    border: "border-amber-400/40 dark:border-amber-600/40",
+    iconBg: "bg-amber-50 dark:bg-amber-900/20",
+    tag: "מיון",
+  },
+  {
+    icon: "🛒",
+    title: strings.modes?.cartBuilder || "בנה עגלה",
+    desc: strings.modes?.cartBuilderDesc || "בנו עגלת קניות שהכי קרובה לסכום היעד!",
+    href: "/cart-builder",
+    accent: "#8b5cf6",
+    border: "border-purple-400/40 dark:border-purple-600/40",
+    iconBg: "bg-purple-50 dark:bg-purple-900/20",
+    tag: "אסטרטגיה",
+  },
+  {
+    icon: "📊",
+    title: strings.modes?.priceTimeline || "סדר מחירים",
+    desc: strings.modes?.priceTimelineDesc || "סדרו 5 מוצרים מהזול ליקר - כמה שיותר מהר!",
+    href: "/price-timeline",
+    accent: "#06b6d4",
+    border: "border-cyan-400/40 dark:border-cyan-600/40",
+    iconBg: "bg-cyan-50 dark:bg-cyan-900/20",
+    tag: "מהירות",
+  },
+  {
+    icon: "⚔️",
+    title: strings.modes?.multiplayer || "1v1 מולטיפלייר",
+    desc: strings.modes?.multiplayerDesc || "התחרו מול חברים או שחקנים אקראיים!",
+    href: "/1v1",
+    accent: "#ef4444",
+    border: "border-red-400/40 dark:border-red-600/40",
+    iconBg: "bg-red-50 dark:bg-red-900/20",
+    tag: "חי",
+  },
+];
+---
+
+<BaseLayout
+  title={`${strings.modes?.title || "מצבי משחק"} | ${strings.site.title}`}
+  description={strings.modes?.subtitle || "בחרו מצב משחק - אתגר יומי, גבוה או נמוך, מיון מחירים, בניית עגלה, ו-1v1!"}
+>
+  <div class="flex flex-col gap-4 sm:gap-6">
+    <div class="animate-float-in text-center">
+      <h1 class="font-display text-2xl sm:text-3xl font-black text-[var(--color-text-primary)] animate-number-slam" style="--delay:0s">
+        {strings.modes?.title || "מצבי משחק"}
+      </h1>
+      <p class="mt-1 text-sm text-[var(--color-text-secondary)] animate-tab-reveal" style="--delay:0.12s">
+        {strings.modes?.subtitle || "בחרו את מצב המשחק שלכם!"}
+      </p>
+    </div>
+
+    <div class="grid gap-3 sm:gap-4 sm:grid-cols-2">
+      {modes.map((mode, i) => (
+        <a
+          href={mode.href}
+          class={`scan-on-hover group relative overflow-hidden rounded-2xl border-2 ${mode.border} bg-[var(--color-bg-card)] p-4 sm:p-5 shadow-md backdrop-blur-md transition-all duration-300 hover:shadow-xl hover:scale-[1.03] hover:-translate-y-0.5 animate-cart-drop-in`}
+          style={`--delay:${i * 0.07}s`}
+        >
+          {/* Accent stripe bottom */}
+          <div
+            class="absolute bottom-0 start-0 end-0 h-0.5 opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:h-1"
+            style={`background: ${mode.accent}`}
+          />
+
+          <div class="flex items-start gap-3">
+            <span class={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl sm:text-3xl ${mode.iconBg} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6`}>
+              {mode.icon}
+            </span>
+            <div class="flex flex-col gap-1 min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-[var(--color-text-primary)] transition-colors group-hover:text-[color:var(--color-accent)]">
+                  {mode.title}
+                </h2>
+                <span
+                  class="rounded-full px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white"
+                  style={`background: ${mode.accent}`}
+                >
+                  {mode.tag}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-[var(--color-text-secondary)] line-clamp-2">
+                {mode.desc}
+              </p>
+            </div>
+            <span class="shrink-0 text-[var(--color-text-muted)] transition-all duration-300 group-hover:translate-x-1 group-hover:text-[color:var(--color-accent)]">
+              ←
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

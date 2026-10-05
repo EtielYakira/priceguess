@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import HigherLowerGame from "../components/HigherLowerGame";
+import { getStrings } from "../i18n/server";
+const strings = getStrings(Astro.request);
+
+const runtime = Astro.locals.runtime as
+  | { env?: { DB?: D1Database } }
+  | undefined;
+const db = runtime?.env?.DB;
+
+let initialItems: any[] = [];
+if (db) {
+  const rows = await db
+    .prepare(
+      `SELECT id, item_name, description, image_url, unit, target_price
+       FROM daily_challenges
+       WHERE image_url IS NOT NULL AND image_url != ''
+       ORDER BY RANDOM()
+       LIMIT 20`
+    )
+    .all();
+  if (rows.results) {
+    initialItems = rows.results.map((row) => ({
+      id: Number(row.id),
+      itemName: String(row.item_name),
+      description: row.description ? String(row.description) : null,
+      imageUrl: row.image_url ? String(row.image_url) : null,
+      unit: row.unit ? String(row.unit) : null,
+      targetPrice: Number(row.target_price),
+    }));
+  }
+}
+---
+
+<BaseLayout
+  title={`${strings.higherLower?.title || "גבוה או נמוך"} | ${strings.site.title}`}
+  description={strings.higherLower?.subtitle || "איזה מוצר יקר יותר? בחרו נכון והגדילו את הרצף!"}
+>
+  <div class="flex flex-col gap-3 sm:gap-4">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h1 class="font-display text-lg font-black tracking-tight text-slate-900 dark:text-slate-100 animate-float-in">
+          {strings.higherLower?.title || "גבוה או נמוך"}
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 animate-float-in" style="animation-delay: 0.1s;">
+          {strings.higherLower?.subtitle || "איזה מוצר יקר יותר? בחרו נכון!"}
+        </p>
+      </div>
+      <a
+        href="/modes"
+        class="shrink-0 rounded-xl bg-white/80 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400 shadow-md backdrop-blur transition-all hover:shadow-lg"
+      >
+        ← {strings.multiplayer?.back || "חזרה"}
+      </a>
+    </div>
+  </div>
+
+  <HigherLowerGame client:load initialItems={initialItems} />
+
+  <!-- SEO content section -->
+  <article class="animate-float-in mt-6 rounded-2xl bg-white/80 dark:bg-slate-800/80 p-5 sm:p-6 shadow-md backdrop-blur-md" style="animation-delay: 0.3s;">
+    <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-3">איך משחקים גבוה או נמוך?</h2>
+    <div class="space-y-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+      <p>במשחק <strong>גבוה או נמוך</strong> מוצגים שני מוצרים מהסופרמרקט זה לצד זה. המחיר של המוצר השמאלי גלוי, והמחיר של המוצר הימני מוסתר. המשימה שלכם פשוטה: האם המוצר הימני <strong>יקר יותר</strong> או <strong>זול יותר</strong>?</p>
+      <p>כל תשובה נכונה מגדילה את הרצף (streak) שלכם. ככל שהרצף ארוך יותר, כך התוצאה מרשימה יותר! תשובה שגויה אחת מסיימת את המשחק.</p>
+      <p>השיא שלכם נשמר בדפדפן כדי שתוכלו לנסות לשבור אותו בפעם הבאה. אפשר גם לשתף את התוצאה עם חברים!</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-200 mt-3">טיפים</h3>
+      <ul class="list-disc list-inside space-y-1 mr-3">
+        <li>שימו לב לגודל האריזה ולסוג המוצר - מוצרי פרימיום בדרך כלל יקרים יותר</li>
+        <li>מוצרי בשר, דגים וגבינות בדרך כלל יקרים ממוצרי בסיס כמו לחם וחלב</li>
+        <li>כל סיבוב מביא מוצרים אקראיים חדשים, כך שכל משחק הוא ייחודי</li>
+      </ul>
+    </div>
+  </article>
+</BaseLayout>

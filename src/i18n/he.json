@@ -2,7 +2,7 @@
   "site": {
     "title": "ניחוש בקופה!",
     "titleEn": "PriceGuess Israel",
-    "description": "כל יום מוצר חדש מהסופר - נחשו את המחיר ב-6 ניסיונות! משחק יומי, 1v1, דירוגים ועוד."
+    "description": "ניחוש בקופה! — משחק ניחוש מחירים ישראלי בסגנון וורדל. 6 ניסיונות לנחש מחיר של מוצר חדש מהסופר כל יום. משחק ניחושים חינמי, ללא הורדה, בעברית. גם 1v1, גבוה או נמוך, מיון מחירים ובניית עגלה."
   },
   "header": {
     "subtitle": "כל יום מוצר חדש. יש לך 6 ניסיונות לנחש את המחיר!"
@@ -37,7 +37,10 @@
     "noGuesses": "אין ניחושים",
     "bot": "בוט",
     "copy": "העתק",
-    "points": "נק׳"
+    "points": "נק׳",
+    "receiptLabel": "קבלה · ניחוש בקופה",
+    "receiptTotal": "סה״כ לתשלום",
+    "receiptThanks": "תודה שקניתם! · price.etiel.dev"
   },
   "multiplayer": {
     "title": "מצב 1v1",
@@ -109,13 +112,55 @@
   },
   "share": {
     "button": "שתף תוצאה",
+    "asImage": "שתף כתמונה",
+    "generating": "מכין תמונה...",
+    "downloaded": "הורד!",
+    "tiktok": "טיקטוק",
+    "instagram": "אינסטגרם",
     "copied": "הועתק!",
     "copy": "העתק",
     "dailyTitle": "נחש את המחיר! 🏷️",
     "matchTitle": "⚔️ נחש את המחיר! 1v1",
     "wonMatch": "ניצחתי ב-{attempts} ניסיונות!",
     "lostMatch": "הפסדתי אחרי {attempts} ניסיונות",
-    "profileTitle": "🏷️ הפרופיל שלי בנחש את המחיר!"
+    "profileTitle": "🏷️ הפרופיל שלי בנחש את המחיר!",
+    "cardHeadline": "ניחשתי היום בקופה!",
+    "cardFooter": "price.etiel.dev"
+  },
+  "verdict": {
+    "wonBull": "פגעת בול! 🎯",
+    "wonAdvisor": "אתה יועץ כלכלי! 💼",
+    "wonBorn": "נולדת בקופה 🧾",
+    "wonLegend": "אגדה חיה של הסופר! 👑",
+    "wonPsychic": "יש לך ראייה-על בעגלות! 🔮",
+    "sliverLow": "חסר לך סנט בודד! 🪙",
+    "sliverHigh": "כמעט נגעת, נסה פחות ↓",
+    "closeUp": "קרוב, אבל המחיר גבוה יותר ↑",
+    "closeDown": "קרוב, אבל המחיר נמוך יותר ↓",
+    "farUp": "היית בסופר לאחרונה? המחיר גבוה הרבה יותר 🛒",
+    "farDown": "השקעת יתר על המידה — זה עולה פחות 💸",
+    "movieUp": "בוא'לה, אתה חי בסרט! זה עולה הרבה יותר 🎬",
+    "movieDown": "וואו, אתה חי ברווחה — זה עולה חצי ממה שאמרת 💰",
+    "absurdUp": "אתה חי בסרט של 1999! 📼 פי כמה מתוך המציאות",
+    "absurdDown": "היית על מאדים? 🪐 זה עולה פי כמה",
+    "lostClose": "רגע רגע, היית ממש קרוב! 😮",
+    "lostFar": "המחיר האמיתי הפתיע גם אותנו 😅"
+  },
+  "meter": {
+    "advisor": "יועץ כלכלי 💼",
+    "dealer": "שופרסל-דיל 🛒",
+    "savvy": "קונה חכם 🧠",
+    "regular": "קונה רגיל 🧺",
+    "sucker": "פראייר 😅",
+    "cheapskate": "חוסך פרסים 💸",
+    "timeTraveler": "חזרת מ-2010 🕰️",
+    "mars": "היית על מאדים 🪐",
+    "tycoon": "טייקון 🤑"
+  },
+  "settings": {
+    "animations": "אנימציות",
+    "animationsOn": "אנימציות פעילות",
+    "animationsOff": "אנימציות כבויות"
   },
   "footer": {
     "home": "ראשי",
@@ -126,8 +171,11 @@
     "leaderboard": "טבלת מובילים",
     "oneVsOne": "1v1",
     "archive": "ארכיון",
+    "blog": "בלוג",
     "privacy": "מדיניות פרטיות",
     "terms": "תנאי שימוש",
+    "disclaimer": "הצהרת אחריות",
+    "accessibility": "נגישות",
     "buyCandy": "קנו לי טופי (אני לא אוהב קפה)",
     "copyright": "© 2025 PriceGuess Israel. כל הזכויות שמורות.",
     "feedback": "דיווח באג / הצעה"
@@ -167,7 +215,11 @@
     "played": "שוחק",
     "notPlayed": "טרם שוחק",
     "won": "✓ נוצח",
-    "lost": "✗ הפסד"
+    "lost": "✗ הפסד",
+    "backToArchive": "← חזרה לארכיון",
+    "archiveLabel": "ארכיון —",
+    "noOldChallenges": "אין אתגרים ישנים עדיין.",
+    "comeBackTomorrow": "חזרו מחר!"
   },
   "leaderboard": {
     "title": "טבלת מובילים",
@@ -180,6 +232,80 @@
   "theme": {
     "light": "מצב בהיר",
     "dark": "מצב כהה"
+  },
+  "lang": {
+    "switchTo": "EN"
+  },
+  "higherLower": {
+    "title": "גבוה או נמוך",
+    "subtitle": "איזה מוצר יקר יותר? בחרו נכון והגדילו את הרצף!",
+    "higher": "יקר יותר",
+    "lower": "זול יותר",
+    "correct": "נכון!",
+    "wrong": "טעות!",
+    "streak": "רצף",
+    "highScore": "שיא",
+    "gameOver": "המשחק נגמר!",
+    "playAgain": "שחק שוב",
+    "finalStreak": "הרצף שלך: {streak} 🔥"
+  },
+  "dragSort": {
+    "title": "מיין לפי מחיר",
+    "subtitle": "סדרו מוצרים - מעל או מתחת לסכום מסוים!",
+    "below": "מתחת ל",
+    "above": "מעל",
+    "threshold": "סף מחיר",
+    "submit": "בדוק",
+    "correct": "נכון",
+    "wrong": "לא נכון",
+    "score": "ניקוד",
+    "playAgain": "סיבוב נוסף",
+    "dragHint": "לחצו על מוצר כדי למקם: מתחת ← מעל ← הסר"
+  },
+  "cartBuilder": {
+    "title": "בנה עגלה",
+    "subtitle": "בנו עגלת קניות שהכי קרובה לסכום היעד - בלי לעבור אותו!",
+    "target": "סכום יעד",
+    "addToCart": "הוסף לעגלה",
+    "removeFromCart": "הסר מהעגלה",
+    "checkout": "לקופה",
+    "cartTotal": "סה\"כ בעגלה",
+    "bust": "חרגתם מהתקציב! 💥",
+    "perfect": "מושלם! 🎯",
+    "great": "מעולה! ✨",
+    "tooLow": "נמוך מדי 🤔",
+    "score": "ניקוד",
+    "yourCart": "העגלה שלך",
+    "playAgain": "סיבוב נוסף",
+    "items": "מוצרים",
+    "difference": "הפרש"
+  },
+  "priceTimeline": {
+    "title": "סדר מחירים",
+    "subtitle": "סדרו 5 מוצרים מהזול ליקר - כמה שיותר מהר!",
+    "hint": "לחצו על החצים כדי לסדר מהזול ליקר ביותר",
+    "cheapest": "הזול",
+    "expensive": "היקר",
+    "check": "בדוק סדר!"
+  },
+  "modes": {
+    "title": "מצבי משחק",
+    "subtitle": "בחרו את מצב המשחק שלכם!",
+    "daily": "אתגר יומי",
+    "dailyDesc": "כל יום מוצר חדש - נחשו את המחיר ב-6 ניסיונות!",
+    "higherLower": "גבוה או נמוך",
+    "higherLowerDesc": "איזה מוצר יקר יותר? בחרו נכון והגדילו את הרצף!",
+    "dragSort": "מיין לפי מחיר",
+    "dragSortDesc": "סדרו מוצרים - מעל או מתחת לסכום מסוים!",
+    "cartBuilder": "בנה עגלה",
+    "cartBuilderDesc": "בנו עגלת קניות שהכי קרובה לסכום היעד!",
+    "priceTimeline": "סדר מחירים",
+    "priceTimelineDesc": "סדרו 5 מוצרים מהזול ליקר - כמה שיותר מהר!",
+    "multiplayer": "1v1 מולטיפלייר",
+    "multiplayerDesc": "התחרו מול חברים או שחקנים אקראיים!",
+    "play": "שחק",
+    "gameModes": "מצבי משחק",
+    "moreModes": "עוד מצבי משחק"
   },
   "howToPlay": {
     "title": "איך משחקים?",

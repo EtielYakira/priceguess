@@ -1,0 +1,86 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="מרעיון למשחק: הסיפור של PriceGuess Israel | בלוג PriceGuess Israel" description="איך נולד PriceGuess Israel — מרעיון של משחק ניחושי מחירים ועד מוצר שלם עם אלפי שחקנים. סיפור אישי על פיתוח, טעויות, והפתעות." maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-6">
+    <a href="/blog" class="self-start text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+      ← חזרה לבלוג
+    </a>
+
+    <header class="flex flex-col gap-3 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="rounded-full bg-yellow-100 dark:bg-yellow-900/30 px-3 py-0.5 text-[11px] font-semibold text-yellow-600 dark:text-yellow-400">סיפור אישי</span>
+        <span class="rounded-full bg-blue-100 dark:bg-blue-900/30 px-3 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">המסע</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">מרעיון למשחק: הסיפור של PriceGuess Israel</h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">18 בינואר 2026 · 10 דק׳ קריאה</p>
+    </header>
+
+
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="prose-custom flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <p>
+          הכל התחיל בחודש אוקטובר 2024. ישבתי בסופר, מסתכל על העגלה, ומנסה להעריך כמה אני הולך לשלם לפני שאגיע לקופה. הייתי רחוק ב-₪60. זה גרם לי לחשוב: <strong>"כמה אנחנו באמת יודעים על המחירים של מה שאנחנו קונים?"</strong>
+        </p>
+        <p>
+          באותו שבוע, חבר שלי היה תקוע על Wordle ואני ראיתי את הכוח של משחק יומי פשוט — משהו שלוקח דקה, ממכר, ויש בו אלמנט חברתי. שילבתי את שני הרעיונות ו-PriceGuess נולד.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">שבוע 1-2: ה-MVP הכי מינימלי</h2>
+        <p>
+          הגרסה הראשונה הייתה מביכה. עמוד HTML אחד, 5 מוצרים hardcoded, ו-JavaScript שבודק אם הניחוש קרוב. לא היה דאטאבייס, לא היה סקרייפר, לא היה שום דבר מתוחכם. שלחתי את הקישור ל-3 חברים ושאלתי "מה אתם חושבים?"
+        </p>
+        <p>
+          התגובות היו מפתיעות. כולם אמרו "זה כיף, אבל צריך יותר מוצרים" ו-"מתי יש מוצר חדש?". הבנתי שהקונספט עובד — אנשים נהנים לנחש מחירים ומתחרים בינם לבין עצמם.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">חודש 2: הבחירות הטכנולוגיות</h2>
+        <p>
+          ההחלטה הכי חשובה הייתה לבחור את ה-stack. הייתי צריך משהו שעובד על ה-edge (כי אני לא רוצה לשלם על שרת), תומך ב-SSR (כי אני צריך למשוך נתונים מדאטאבייס), ומאפשר React (כי זה מה שאני יודע הכי טוב).
+        </p>
+        <p>
+          הבחירה נפלה על <strong>Astro 5</strong> עם <strong>React 19</strong> על <strong>Cloudflare Workers</strong>. ה-D1 database של Cloudflare נותן SQLite בחינם על ה-edge. ההחלטה הזו הייתה אחת הטובות שקיבלתי — הכל רץ מהר מאוד, ואני משלם כמעט אפס.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">חודש 3-4: מ"זה עובד" ל"זה רציני"</h2>
+        <p>
+          הוספתי את הסקרייפר שגורף מוצרים אמיתיים משופרסל, בניתי מערכת אותנטיקציה עם Google OAuth, ויצרתי את מצב ה-1v1. כל שלב הביא הפתעות:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>הסקרייפר</strong> — הנתונים מלאים בזבל. עברו שבועות עד שהסינון עבד טוב.</li>
+          <li><strong>1v1</strong> — Durable Objects לקחו שבוע ללמוד, ועוד שבוע לגרום לזה לעבוד עם Astro.</li>
+          <li><strong>אותנטיקציה</strong> — Google OAuth דורש HTTPS, מה שמסבך את הפיתוח המקומי.</li>
+        </ul>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הרגע שהבנתי שזה עובד</h2>
+        <p>
+          יום אחד קיבלתי הודעה מחבר שאמר "אני ואשתי מתחרים כל יום מי ינחש ראשון". זה היה הרגע שהבנתי שזה לא רק פרויקט צד — אנשים באמת נהנים מזה. מתחרים, משתפים תוצאות, ומדברים על מחירים בסופר. <strong>המשחק הפך לכלי חינוכי בלי שתכננתי את זה.</strong>
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הטעות הכי גדולה שעשיתי</h2>
+        <p>
+          ניסיתי לבנות הכל "מושלם" מההתחלה. עיצוב מושלם, קוד מושלם, UX מושלם. זה עלה לי חודש וחצי של עבודה לפני שיצאתי לראשונה. בדיעבד, הייתי צריך לצאת אחרי שבוע עם MVP מכוער ולשפר תוך כדי תנועה. אף אחד לא שם לב לעיצוב כשהמשחק כיף.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מספרים</h2>
+        <p>
+          נכון להיום, PriceGuess Israel מריץ אתגר יומי חדש כל יום, עם אלפי ניחושים ומאות משחקי 1v1 בשבוע. כל זה רץ על Cloudflare Workers בחינם (free tier). העלות החודשית שלי היא $0 — אפס.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מה הלאה?</h2>
+        <p>
+          יש עוד הרבה מה לבנות. סטטיסטיקות מפורטות, ליגות עם עונות, אולי אפילו משחק צוותי. אבל הדבר הכי חשוב שלמדתי מהמסע הזה: <strong>תתחילו קטן, תשחררו מהר, ותקשיבו למשתמשים.</strong> הם יגידו לכם מה לבנות הלאה.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3">
+      <a href="/" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95">
+        🎮 שחקו עכשיו
+      </a>
+      <a href="/blog" class="text-xs text-slate-400 hover:text-blue-500 transition-colors">← חזרה לכל המאמרים</a>
+    </div>
+
+  </article>
+</BaseLayout>

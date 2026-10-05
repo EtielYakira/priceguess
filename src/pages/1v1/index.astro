@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getSessionUser } from "../../lib/auth";
+import { getStrings } from "../../i18n/server";
 
+const strings = getStrings(Astro.request);
 const runtime = Astro.locals.runtime as
   | { env?: { SESSION_SECRET?: string; DB?: D1Database } }
   | undefined;
@@ -19,7 +21,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
           <path d="M23 21v-2a4 4 0 00-3-3.87"/>
           <path d="M16 3.13a4 4 0 010 7.75"/>
         </svg>
-        <h1 class="text-4xl font-bold text-slate-900 dark:text-slate-100">מצב 1v1</h1>
+        <h1 class="font-display text-4xl font-black tracking-tight text-slate-900 dark:text-slate-100">מצב 1v1</h1>
       </div>
       <p class="max-w-md text-sm text-slate-500 dark:text-slate-400">
         התחרו מול חבר או שחקן אקראי! מי ינחש את המחיר ראשון?
@@ -31,10 +33,10 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
       <button
         id="btn-friend"
         class="group relative overflow-hidden rounded-3xl card-themed p-6 text-center transition-all duration-300 hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98]"
-        style="border: 3px solid transparent; background-image: linear-gradient(var(--color-bg-card, white), var(--color-bg-card, white)), linear-gradient(135deg, #2563eb, #60a5fa); background-origin: border-box; background-clip: padding-box, border-box;"
+        style="border: 3px solid transparent; background-image: linear-gradient(var(--color-bg-card, white), var(--color-bg-card, white)), linear-gradient(135deg, #ccff00, #60a5fa); background-origin: border-box; background-clip: padding-box, border-box;"
       >
         <div class="flex flex-col items-center gap-3">
-          <svg class="h-12 w-12 text-blue-600 dark:text-blue-400 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="h-12 w-12 text-[color:var(--color-accent)] transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/>
             <path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/>
           </svg>
@@ -88,7 +90,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
 
         <div class="flex flex-col gap-3">
           <button data-variant="classic" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 hover:shadow-md active:scale-[0.98]">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 text-lg text-white shadow-md">🎯</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-lg text-white shadow-md">🎯</span>
             <div>
               <p class="text-sm font-bold text-slate-800 dark:text-slate-200">קלאסי</p>
               <p class="text-xs text-slate-400">סיבוב אחד, 6 ניחושים</p>
@@ -96,7 +98,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
           </button>
 
           <button data-variant="best_of_3" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/40 hover:shadow-md active:scale-[0.98]">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-lg text-white shadow-md">🏅</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-lg text-white shadow-md">🏅</span>
             <div>
               <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Best of 3</p>
               <p class="text-xs text-slate-400">ראשון ל-2 ניצחונות</p>
@@ -104,7 +106,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
           </button>
 
           <button data-variant="best_of_5" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/40 hover:shadow-md active:scale-[0.98]">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 text-lg text-white shadow-md">🏅</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500 text-lg text-white shadow-md">🏅</span>
             <div>
               <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Best of 5</p>
               <p class="text-xs text-slate-400">ראשון ל-3 ניצחונות</p>
@@ -112,12 +114,13 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
           </button>
 
           <button data-variant="picture_match" class="variant-btn group flex items-center gap-3 rounded-2xl border-2 border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/20 px-4 py-3 text-start transition-all duration-200 hover:border-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/40 hover:shadow-md active:scale-[0.98]">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-400 to-purple-600 text-lg text-white shadow-md">🖼️</span>
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-500 text-lg text-white shadow-md">🖼️</span>
             <div>
               <p class="text-sm font-bold text-slate-800 dark:text-slate-200">התאם תמונה</p>
               <p class="text-xs text-slate-400">10 סיבובים - התאם מחיר לתמונה</p>
             </div>
           </button>
+
         </div>
 
         <button id="variant-cancel" class="mt-4 w-full rounded-2xl border-2 border-slate-200 dark:border-slate-600 px-4 py-2.5 text-sm font-medium text-slate-500 dark:text-slate-400 transition-all duration-200 hover:border-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98]">
@@ -131,7 +134,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
       <p class="text-sm font-medium text-slate-700 dark:text-slate-300 mb-4">כדי לשחק במצב מדורג, יש להתחבר עם Google</p>
       <button
         id="btn-login-for-ranked"
-        class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
+        class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95"
       >
         <svg class="h-5 w-5" viewBox="0 0 24 24">
           <path fill="#fff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
@@ -145,7 +148,7 @@ const sessionUser = await getSessionUser(Astro.request, runtime?.env);
 
     <!-- Loading indicator -->
     <div id="loading" class="hidden flex-col items-center gap-3">
-      <div class="h-10 w-10 animate-spin rounded-full border-4 border-blue-200 dark:border-blue-800 border-t-blue-600 dark:border-t-blue-400"></div>
+      <div class="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 dark:border-slate-700 border-t-[color:var(--color-accent)]"></div>
       <p class="text-sm font-medium text-slate-500 dark:text-slate-400">יוצר חדר...</p>
     </div>
   </div>

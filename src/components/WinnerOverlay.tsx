@@ -109,10 +109,10 @@ export default function WinnerOverlay({
           style={modalSpring}
           className="w-full max-w-md rounded-3xl bg-white dark:bg-slate-800 p-8 text-center shadow-2xl"
         >
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-3xl shadow-lg">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 text-3xl shadow-lg">
             ⚠️
           </div>
-          <h2 className="mt-4 text-2xl font-bold text-amber-600">
+          <h2 className="mt-4 text-2xl font-bold text-amber-600 dark:text-amber-400">
             {t("winner.timeout")}
           </h2>
           <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
@@ -120,7 +120,7 @@ export default function WinnerOverlay({
           </p>
           <a
             href="/1v1"
-            className="mt-6 inline-block w-full rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
+            className="mt-6 inline-block w-full h-12 rounded-2xl bg-neon text-neon-ink px-4 py-3 text-sm font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95"
           >
             {t("multiplayer.back")}
           </a>
@@ -140,8 +140,8 @@ export default function WinnerOverlay({
           style={emojiPulse}
           className={`mx-auto flex h-16 w-16 items-center justify-center rounded-2xl text-3xl shadow-lg ${
             iWon
-              ? "bg-gradient-to-br from-emerald-400 to-emerald-600"
-              : "bg-gradient-to-br from-red-400 to-red-600"
+              ? "bg-emerald-500"
+              : "bg-red-500"
           }`}
         >
           {iWon ? "🏆" : "😢"}
@@ -149,7 +149,7 @@ export default function WinnerOverlay({
 
         <h2
           className={`mt-4 text-2xl font-bold ${
-            iWon ? "text-emerald-600" : "text-red-600"
+            iWon ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
           }`}
         >
           {iWon ? t("winner.youWon") : t("winner.youLost")}
@@ -157,7 +157,7 @@ export default function WinnerOverlay({
 
         {/* Variant label */}
         {gameOver.gameVariant && variantLabels[gameOver.gameVariant] && (
-          <span className="mt-2 inline-block rounded-full bg-purple-100 dark:bg-purple-900/30 px-3 py-1 text-xs font-bold text-purple-700 dark:text-purple-300">
+          <span className="mt-2 inline-block rounded-full bg-neon px-3 py-1 text-xs font-bold text-neon-ink">
             {variantLabels[gameOver.gameVariant]}
           </span>
         )}
@@ -209,8 +209,8 @@ export default function WinnerOverlay({
                   <span
                     className={`text-sm font-bold ${
                       gameOver.ratingChange! >= 0
-                        ? "text-emerald-600"
-                        : "text-red-600"
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-red-600 dark:text-red-400"
                     }`}
                   >
                     {gameOver.ratingChange! >= 0 ? "+" : ""}
@@ -236,7 +236,7 @@ export default function WinnerOverlay({
             <p className="text-xs font-semibold tracking-widest text-slate-400 dark:text-slate-500">
               {t("game.correctPrice")}
             </p>
-            <p className="mt-1 text-3xl font-bold bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent">
+            <p className="mt-1 text-3xl font-bold bg-blue-600 bg-clip-text text-transparent">
               ₪{gameOver.targetPrice.toFixed(2)}
             </p>
           </div>
@@ -292,10 +292,10 @@ export default function WinnerOverlay({
                         key={i}
                         className={`flex items-center justify-between rounded-lg px-2 py-1 text-xs ${
                           a.isCorrect
-                            ? "bg-emerald-100 text-emerald-700"
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                             : a.proximity === "near"
-                              ? "bg-amber-100 text-amber-700"
-                              : "bg-red-100 text-red-700"
+                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                              : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                         }`}
                       >
                         <span className="font-bold">₪{a.guessValue.toFixed(2)}</span>
@@ -316,10 +316,10 @@ export default function WinnerOverlay({
                         key={i}
                         className={`flex items-center justify-between rounded-lg px-2 py-1 text-xs ${
                           a.isCorrect
-                            ? "bg-emerald-100 text-emerald-700"
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
                             : a.proximity === "near"
-                              ? "bg-amber-100 text-amber-700"
-                              : "bg-red-100 text-red-700"
+                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                              : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300"
                         }`}
                       >
                         <span className="font-bold">₪{a.guessValue.toFixed(2)}</span>
@@ -356,7 +356,7 @@ export default function WinnerOverlay({
             <animated.div style={buttonTrail[0]}>
               <a
                 href="/1v1"
-                className="inline-block w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-3 text-center text-sm font-bold text-white shadow-md transition-all hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg active:scale-95"
+                className="inline-block w-full rounded-2xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-md transition-all hover:bg-emerald-700 hover:shadow-lg active:scale-95"
               >
                 🔄 {t("winner.playAgainBot")}
               </a>
@@ -369,7 +369,7 @@ export default function WinnerOverlay({
               <button
                 type="button"
                 onClick={onRematchRequest}
-                className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg active:scale-95"
+                className="w-full rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-emerald-700 hover:shadow-lg active:scale-95"
               >
                 🔄 {t("winner.rematch")}
               </button>
@@ -377,7 +377,7 @@ export default function WinnerOverlay({
           )}
 
           {!isBotMatch && rematchState === "requested" && (
-            <div className="w-full rounded-2xl bg-emerald-50 border-2 border-emerald-200 px-4 py-3 text-sm font-medium text-emerald-700 flex items-center justify-center gap-2">
+            <div className="w-full rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 border-2 border-emerald-200 dark:border-emerald-700 px-4 py-3 text-sm font-medium text-emerald-700 dark:text-emerald-400 flex items-center justify-center gap-2">
               <div className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-300 border-t-emerald-600" />
               {t("winner.waitingForRematch")}
             </div>
@@ -387,7 +387,7 @@ export default function WinnerOverlay({
             <button
               type="button"
               onClick={onRematchRequest}
-              className="w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-emerald-700 hover:to-emerald-600 hover:shadow-lg active:scale-95 animate-pulse"
+              className="w-full rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-emerald-700 hover:shadow-lg active:scale-95 animate-pulse"
             >
               🔄 {t("winner.opponentWantsRematch")}
             </button>

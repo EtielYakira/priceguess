@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="איך בניתי עיצוב כהה שלא נראה נורא | בלוג PriceGuess Israel" description="הסיפור של מעבר ל-Dark Mode ב-PriceGuess Israel — טעויות עיצוב, CSS Variables, ומה שלמדתי על נגישות." maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-6">
+    <a href="/blog" class="self-start text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+      ← חזרה לבלוג
+    </a>
+
+    <header class="flex flex-col gap-3 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">עיצוב</span>
+        <span class="rounded-full bg-indigo-100 dark:bg-indigo-900/30 px-3 py-0.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Dark Mode</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">איך בניתי עיצוב כהה שלא נראה נורא</h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">10 בפברואר 2026 · 7 דק׳ קריאה</p>
+    </header>
+
+
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="prose-custom flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <p>
+          כשהשקתי את PriceGuess לראשונה, הוא היה בהיר בלבד. רקע לבן, טקסט כהה, גרדיאנטים ורודים-כחולים. זה נראה בסדר, אבל שחקנים שמשחקים בלילה (ויש הרבה כאלה — שעות השיא שלנו הן 21:00-23:00) ביקשו Dark Mode. מה שנשמע כמו "פשוט תהפוך את הצבעים" התגלה כפרויקט של שבועיים.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הטעות הראשונה: "פשוט לשנות צבעי רקע"</h2>
+        <p>
+          הגישה הראשונה שלי הייתה תמימה: לעבור על כל הקומפוננטות, למצוא <code>bg-white</code> ולהוסיף <code>dark:bg-slate-900</code>. אחרי שעה של עבודה הבנתי שזו גישה שלא תעבוד. היו לי מעל 50 קומפוננטות עם צבעים hardcoded, וכל שינוי יצר אפקט דומינו של בעיות ניגודיות (contrast).
+        </p>
+        <p>
+          הבעיה העיקרית: <strong>שחור הוא לא ההפך של לבן בעיצוב</strong>. רקע שחור מוחלט (<code>#000</code>) עם טקסט לבן מוחלט (<code>#FFF</code>) יוצר ניגודיות גבוהה מדי שפוגעת בעיניים. זה כמו להסתכל על פנס בחדר חשוך.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הפתרון: Design Tokens עם CSS Variables</h2>
+        <p>
+          עצרתי והחלטתי לעשות את זה נכון. יצרתי קובץ <code>theme.css</code> עם CSS Custom Properties (משתנים) שמגדירים את כל הצבעים במקום אחד:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>צבעי רקע</strong> — לא שחור, אלא אפור כהה (<code>slate-900</code>, <code>slate-950</code>) שנותן תחושת עומק בלי לצרוב את העיניים.</li>
+          <li><strong>צבעי טקסט</strong> — לא לבן, אלא אפור בהיר (<code>slate-100</code>, <code>slate-200</code>) שקריא בלי להיות בוהק.</li>
+          <li><strong>צבעי הדגשה</strong> — הגרדיאנטים נשארו, אבל עם saturated יותר על רקע כהה כי הצבעים נראים "דהויים" על רקע כהה.</li>
+          <li><strong>גבולות וצלליות</strong> — במצב כהה, גבולות בהירים עדינים (<code>white/10</code>) מחליפים צלליות כי צלליות כמעט לא נראות על רקע כהה.</li>
+        </ul>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הבעיה הכי מעצבנת: FOUC (Flash of Unstyled Content)</h2>
+        <p>
+          גם אחרי שהעיצוב הכהה עבד, נתקלתי ב-FOUC — כשנכנסים לאתר, לשבריר שנייה רואים את הגרסה הבהירה ואז היא "קופצת" לכהה. זה קורה כי ה-JavaScript שבודק את ההעדפה ב-<code>localStorage</code> רץ אחרי שה-HTML כבר נטען.
+        </p>
+        <p>
+          הפתרון: סקריפט inline קטן ב-<code>&lt;head&gt;</code> (לפני שהדפדפן מתחיל לצייר) שבודק את ההעדפה ומוסיף את הקלאס <code>dark</code> מיד. ככה הדפדפן כבר מצייר את הגרסה הנכונה מההתחלה.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">כפתור ה-Toggle</h2>
+        <p>
+          הכפתור עצמו פשוט: אייקון שמש/ירח שמתחלף עם אנימציה קלה. אבל היה חשוב לי שהוא:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li>ישמור את הבחירה ב-localStorage</li>
+          <li>יכבד את העדפת המערכת (<code>prefers-color-scheme: dark</code>) כברירת מחדל</li>
+          <li>יעבוד בלי JavaScript (הגרסה הבהירה כ-fallback)</li>
+          <li>לא ייצור FOUC</li>
+        </ul>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מה למדתי</h2>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>תתכננו Dark Mode מההתחלה</strong> — הוספה בדיעבד זה פי 5 יותר עבודה.</li>
+          <li><strong>אל תהפכו צבעים — תתכננו אותם</strong> — כל ערכת צבעים צריכה תכנון עצמאי.</li>
+          <li><strong>בדקו ניגודיות</strong> — השתמשתי ב-Chrome DevTools לבדוק שכל צירוף צבעים עומד ב-WCAG AA לפחות.</li>
+          <li><strong>אל תשכחו את הגרדיאנטים</strong> — גרדיאנט שנראה מדהים על לבן יכול להיעלם על רקע כהה.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3">
+      <a href="/" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95">
+        🌙 נסו את המצב הכהה עכשיו
+      </a>
+      <a href="/blog" class="text-xs text-slate-400 hover:text-blue-500 transition-colors">← חזרה לכל המאמרים</a>
+    </div>
+
+  </article>
+</BaseLayout>

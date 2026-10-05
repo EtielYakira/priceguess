@@ -100,11 +100,11 @@ export default function HowToPlay() {
                 <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-red-200 dark:border-red-700 bg-red-50 dark:bg-red-900/30 px-3 py-2">
                   <div className="text-start">
                     <p className="text-sm font-bold text-slate-900 dark:text-slate-100">₪5.90</p>
-                    <p className="text-xs font-semibold text-red-600">
+                    <p className="text-xs font-semibold text-red-600 dark:text-red-400">
                       {t("game.far")} <span className="font-normal text-slate-400 dark:text-slate-500">({t("game.priceHigher")})</span>
                     </p>
                   </div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-red-400 to-red-600 text-sm font-bold text-white shadow-md">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500 text-sm font-bold text-white shadow-md">
                     ↑
                   </span>
                 </div>
@@ -113,11 +113,11 @@ export default function HowToPlay() {
                 <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-amber-200 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 px-3 py-2">
                   <div className="text-start">
                     <p className="text-sm font-bold text-slate-900 dark:text-slate-100">₪12.90</p>
-                    <p className="text-xs font-semibold text-amber-600">
+                    <p className="text-xs font-semibold text-amber-600 dark:text-amber-400">
                       {t("game.close")} <span className="font-normal text-slate-400 dark:text-slate-500">({t("game.priceLower")})</span>
                     </p>
                   </div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-amber-300 to-amber-500 text-sm font-bold text-white shadow-md">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-400 text-sm font-bold text-white shadow-md">
                     ↓
                   </span>
                 </div>
@@ -126,11 +126,11 @@ export default function HowToPlay() {
                 <div className="flex items-center justify-between gap-2 rounded-2xl border-2 border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 px-3 py-2">
                   <div className="text-start">
                     <p className="text-sm font-bold text-slate-900 dark:text-slate-100">₪10.90</p>
-                    <p className="text-xs font-semibold text-emerald-600">
+                    <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                       {t("game.exact")}
                     </p>
                   </div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600 text-sm font-bold text-white shadow-md">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-bold text-white shadow-md">
                     ✓
                   </span>
                 </div>
@@ -198,7 +198,7 @@ export default function HowToPlay() {
                 </div>
 
                 {/* Picture Match */}
-                <div className="rounded-xl bg-purple-50 dark:bg-purple-900/30 p-3">
+                <div className="rounded-xl bg-lime-50 dark:bg-lime-900/20 p-3">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-base">🖼️</span>
                     <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{t("multiplayer.pictureMatch")}</span>
@@ -225,7 +225,7 @@ export default function HowToPlay() {
             <button
               type="button"
               onClick={handleClose}
-              className="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-3 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95"
+              className="w-full h-12 rounded-2xl bg-neon text-neon-ink px-4 py-3 text-sm font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95"
             >
               {t("howToPlay.gotIt")}
             </button>

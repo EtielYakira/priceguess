@@ -10,6 +10,10 @@ import {
   INACTIVITY_TIMEOUT_MS,
   PICTURE_MATCH_ROUNDS,
   PICTURE_MATCH_OPTIONS,
+  HIGHER_LOWER_ROUNDS,
+  DRAG_SORT_ITEMS,
+  CART_BUILDER_ITEMS,
+  CART_BUILDER_TIME_LIMIT,
   roundsToWin,
   maxRounds,
   type GameVariant,
@@ -57,6 +61,15 @@ interface RoomData {
   // Picture match specific
   pictureMatchRounds: PictureMatchRoundData[];
   pictureMatchAnswers: Map<string, number>; // playerId -> chosenIndex for current round
+  // Higher/Lower specific
+  higherLowerAnswers: Map<string, "higher" | "lower">;
+  // Drag sort specific
+  dragSortThreshold: number;
+  dragSortAnswers: Map<string, Record<number, "below" | "above">>;
+  // Cart builder specific
+  cartBuilderTarget: number;
+  cartBuilderAnswers: Map<string, number[]>;
+  cartBuilderTimer: ReturnType<typeof setTimeout> | null;
 }
 
 // ── Tier System (duplicated from src/lib/tiers.ts for worker context) ──
@@ -212,6 +225,12 @@ export class GameRoom implements DurableObject {
       startedAt: null,
       pictureMatchRounds,
       pictureMatchAnswers: new Map(),
+      higherLowerAnswers: new Map(),
+      dragSortThreshold: 0,
+      dragSortAnswers: new Map(),
+      cartBuilderTarget: 0,
+      cartBuilderAnswers: new Map(),
+      cartBuilderTimer: null,
     };
 
     // Bot-spawn timeout for matchmade rooms
@@ -264,6 +283,15 @@ export class GameRoom implements DurableObject {
         break;
       case "picture_match_answer":
         this.handlePictureMatchAnswer(ws, msg.chosenIndex);
+        break;
+      case "higher_lower_answer":
+        this.handleHigherLowerAnswer(ws, msg.answer);
+        break;
+      case "drag_sort_answer":
+        this.handleDragSortAnswer(ws, msg.placements);
+        break;
+      case "cart_builder_answer":
+        this.handleCartBuilderAnswer(ws, msg.selectedIds);
         break;
       case "rematch_request":
         this.handleRematchRequest(ws);
@@ -415,6 +443,37 @@ export class GameRoom implements DurableObject {
         scores: this.scoresToObj(),
       });
       this.sendPictureMatchRound();
+    } else if (room.gameVariant === "higher_lower") {
+      this.broadcast({
+        type: "game_start",
+        gameVariant: room.gameVariant,
+        currentRound: 1,
+        totalRounds: HIGHER_LOWER_ROUNDS,
+        scores: this.scoresToObj(),
+      });
+      this.sendHigherLowerRound();
+    } else if (room.gameVariant === "drag_sort") {
+      // Calculate threshold based on median of items
+      const prices = room.challenges.map((c) => c.targetPrice).sort((a, b) => a - b);
+      room.dragSortThreshold = prices[Math.floor(prices.length / 2)];
+      this.broadcast({
+        type: "game_start",
+        gameVariant: room.gameVariant,
+        currentRound: 1,
+        totalRounds: 1,
+        scores: this.scoresToObj(),
+      });
+      this.sendDragSortRound();
+    } else if (room.gameVariant === "cart_builder") {
+      room.cartBuilderTarget = Math.floor(Math.random() * 201) + 100; // 100-300
+      this.broadcast({
+        type: "game_start",
+        gameVariant: room.gameVariant,
+        currentRound: 1,
+        totalRounds: 1,
+        scores: this.scoresToObj(),
+      });
+      this.sendCartBuilderRound();
     } else {
       // Classic / best of N — send game_start with round info
       this.broadcast({
@@ -485,7 +544,8 @@ export class GameRoom implements DurableObject {
 
   private getCurrentChallenge(): ChallengeData | null {
     const room = this.room!;
-    if (room.gameVariant === "picture_match") return null;
+    const specialModes: GameVariant[] = ["picture_match", "higher_lower", "drag_sort", "cart_builder"];
+    if (specialModes.includes(room.gameVariant)) return null;
     return room.challenges[room.currentRoundIndex] ?? null;
   }
 
@@ -498,8 +558,9 @@ export class GameRoom implements DurableObject {
       return;
     }
 
-    if (room.gameVariant === "picture_match") {
-      this.sendTo(ws, { type: "error", message: "Use picture_match_answer for this mode" });
+    const specialModes: GameVariant[] = ["picture_match", "higher_lower", "drag_sort", "cart_builder"];
+    if (specialModes.includes(room.gameVariant)) {
+      this.sendTo(ws, { type: "error", message: "Wrong message type for this mode" });
       return;
     }
 
@@ -835,6 +896,326 @@ export class GameRoom implements DurableObject {
       if (room.phase !== "playing") return;
       this.sendPictureMatchRound();
     }, 2500);
+  }
+
+  // ── Higher/Lower Handling ──
+
+  private sendHigherLowerRound() {
+    const room = this.room!;
+    const idx = room.currentRoundIndex;
+    const knownItem = room.challenges[idx];
+    const unknownItem = room.challenges[idx + 1];
+    if (!knownItem || !unknownItem) return;
+
+    room.higherLowerAnswers.clear();
+
+    this.broadcast({
+      type: "higher_lower_round",
+      roundNumber: idx + 1,
+      totalRounds: HIGHER_LOWER_ROUNDS,
+      knownItem: { itemName: knownItem.itemName, imageUrl: knownItem.imageUrl, price: knownItem.targetPrice },
+      unknownItem: { itemName: unknownItem.itemName, imageUrl: unknownItem.imageUrl },
+      scores: this.scoresToObj(),
+    });
+
+    // Bot answers
+    const botEntry = [...room.players.entries()].find(([, p]) => p.isBot);
+    if (botEntry) {
+      const delay = 1500 + Math.random() * 2500;
+      setTimeout(() => {
+        if (room.phase !== "playing") return;
+        const isRanked = room.roomType === "ranked";
+        const correctChance = isRanked ? 0.75 : 0.6;
+        const isHigher = unknownItem.targetPrice >= knownItem.targetPrice;
+        const correct = Math.random() < correctChance;
+        const answer = correct ? (isHigher ? "higher" : "lower") : (isHigher ? "lower" : "higher");
+        this.processHigherLowerAnswer(botEntry[0], answer as "higher" | "lower");
+      }, delay);
+    }
+  }
+
+  private handleHigherLowerAnswer(ws: WebSocket, answer: "higher" | "lower") {
+    const room = this.room!;
+    if (room.phase !== "playing" || room.gameVariant !== "higher_lower") return;
+
+    const entry = [...room.players.entries()].find(([, p]) => p.ws === ws);
+    if (!entry) return;
+    if (room.higherLowerAnswers.has(entry[0])) return;
+
+    this.processHigherLowerAnswer(entry[0], answer);
+  }
+
+  private processHigherLowerAnswer(playerId: string, answer: "higher" | "lower") {
+    const room = this.room!;
+    const player = room.players.get(playerId);
+    if (player && !player.isBot) this.resetInactivityTimer();
+
+    room.higherLowerAnswers.set(playerId, answer);
+    if (room.higherLowerAnswers.size < room.players.size) return;
+
+    // Both answered
+    const idx = room.currentRoundIndex;
+    const knownItem = room.challenges[idx];
+    const unknownItem = room.challenges[idx + 1];
+    const isHigher = unknownItem.targetPrice >= knownItem.targetPrice;
+    const correctAnswer: "higher" | "lower" = isHigher ? "higher" : "lower";
+
+    const playerAnswers: Record<string, "higher" | "lower"> = {};
+    const playerCorrect: Record<string, boolean> = {};
+
+    for (const [id, ans] of room.higherLowerAnswers) {
+      playerAnswers[id] = ans;
+      const correct = ans === correctAnswer;
+      playerCorrect[id] = correct;
+      if (correct) {
+        room.scores.set(id, (room.scores.get(id) ?? 0) + 1);
+      }
+    }
+
+    this.broadcast({
+      type: "higher_lower_result",
+      correctAnswer,
+      unknownPrice: unknownItem.targetPrice,
+      playerAnswers,
+      playerCorrect,
+      scores: this.scoresToObj(),
+    });
+
+    const roundsPlayed = room.currentRoundIndex + 1;
+    if (roundsPlayed >= HIGHER_LOWER_ROUNDS) {
+      const players = [...room.scores.entries()];
+      players.sort((a, b) => b[1] - a[1]);
+      const winner = players[0][1] > players[1][1] ? players[0][0] : null;
+      setTimeout(() => {
+        this.finishGame(winner, winner ? "correct" : "timeout");
+      }, 2000);
+      return;
+    }
+
+    room.currentRoundIndex++;
+    setTimeout(() => {
+      if (room.phase !== "playing") return;
+      this.sendHigherLowerRound();
+    }, 2500);
+  }
+
+  // ── Drag Sort Handling ──
+
+  private sendDragSortRound() {
+    const room = this.room!;
+    room.dragSortAnswers.clear();
+
+    const items = room.challenges.map((c) => ({
+      challengeId: c.challengeId,
+      itemName: c.itemName,
+      imageUrl: c.imageUrl,
+    }));
+
+    this.broadcast({
+      type: "drag_sort_round",
+      roundNumber: 1,
+      totalRounds: 1,
+      threshold: room.dragSortThreshold,
+      items,
+      scores: this.scoresToObj(),
+    });
+
+    // Bot answers
+    const botEntry = [...room.players.entries()].find(([, p]) => p.isBot);
+    if (botEntry) {
+      const delay = 3000 + Math.random() * 4000;
+      setTimeout(() => {
+        if (room.phase !== "playing") return;
+        const isRanked = room.roomType === "ranked";
+        const correctChance = isRanked ? 0.8 : 0.65;
+        const placements: Record<number, "below" | "above"> = {};
+        for (const c of room.challenges) {
+          const isBelow = c.targetPrice < room.dragSortThreshold;
+          const correct = Math.random() < correctChance;
+          placements[c.challengeId] = correct
+            ? (isBelow ? "below" : "above")
+            : (isBelow ? "above" : "below");
+        }
+        this.processDragSortAnswer(botEntry[0], placements);
+      }, delay);
+    }
+  }
+
+  private handleDragSortAnswer(ws: WebSocket, placements: Record<number, "below" | "above">) {
+    const room = this.room!;
+    if (room.phase !== "playing" || room.gameVariant !== "drag_sort") return;
+
+    const entry = [...room.players.entries()].find(([, p]) => p.ws === ws);
+    if (!entry) return;
+    if (room.dragSortAnswers.has(entry[0])) return;
+
+    this.processDragSortAnswer(entry[0], placements);
+  }
+
+  private processDragSortAnswer(playerId: string, placements: Record<number, "below" | "above">) {
+    const room = this.room!;
+    const player = room.players.get(playerId);
+    if (player && !player.isBot) this.resetInactivityTimer();
+
+    room.dragSortAnswers.set(playerId, placements);
+    if (room.dragSortAnswers.size < room.players.size) return;
+
+    // Both answered
+    const correctPlacements: Record<number, "below" | "above"> = {};
+    const prices: Record<number, number> = {};
+    for (const c of room.challenges) {
+      correctPlacements[c.challengeId] = c.targetPrice < room.dragSortThreshold ? "below" : "above";
+      prices[c.challengeId] = c.targetPrice;
+    }
+
+    const playerScoresRound: Record<string, number> = {};
+    for (const [id, pls] of room.dragSortAnswers) {
+      let correct = 0;
+      for (const c of room.challenges) {
+        if (pls[c.challengeId] === correctPlacements[c.challengeId]) correct++;
+      }
+      playerScoresRound[id] = correct;
+      room.scores.set(id, (room.scores.get(id) ?? 0) + correct);
+    }
+
+    this.broadcast({
+      type: "drag_sort_result",
+      correctPlacements,
+      playerScores: playerScoresRound,
+      prices,
+      scores: this.scoresToObj(),
+    });
+
+    // Determine winner
+    const entries = [...room.scores.entries()];
+    entries.sort((a, b) => b[1] - a[1]);
+    const winner = entries[0][1] > entries[1][1] ? entries[0][0] : null;
+
+    setTimeout(() => {
+      this.finishGame(winner, winner ? "correct" : "timeout");
+    }, 3000);
+  }
+
+  // ── Cart Builder Handling ──
+
+  private sendCartBuilderRound() {
+    const room = this.room!;
+    room.cartBuilderAnswers.clear();
+
+    const items = room.challenges.map((c) => ({
+      challengeId: c.challengeId,
+      itemName: c.itemName,
+      imageUrl: c.imageUrl,
+    }));
+
+    this.broadcast({
+      type: "cart_builder_round",
+      target: room.cartBuilderTarget,
+      items,
+      timeLimit: CART_BUILDER_TIME_LIMIT,
+      scores: this.scoresToObj(),
+    });
+
+    // Auto-submit timer
+    room.cartBuilderTimer = setTimeout(() => {
+      // Auto-submit for anyone who hasn't submitted
+      for (const [id] of room.players) {
+        if (!room.cartBuilderAnswers.has(id)) {
+          room.cartBuilderAnswers.set(id, []);
+        }
+      }
+      this.resolveCartBuilder();
+    }, (CART_BUILDER_TIME_LIMIT + 2) * 1000);
+
+    // Bot answers
+    const botEntry = [...room.players.entries()].find(([, p]) => p.isBot);
+    if (botEntry) {
+      const delay = 5000 + Math.random() * 10000;
+      setTimeout(() => {
+        if (room.phase !== "playing") return;
+        if (room.cartBuilderAnswers.has(botEntry[0])) return;
+        // Bot picks random items trying to get close to target
+        const shuffled = [...room.challenges].sort(() => Math.random() - 0.5);
+        const selected: number[] = [];
+        let total = 0;
+        for (const c of shuffled) {
+          if (total + c.targetPrice <= room.cartBuilderTarget * 1.1) {
+            selected.push(c.challengeId);
+            total += c.targetPrice;
+          }
+        }
+        this.processCartBuilderAnswer(botEntry[0], selected);
+      }, delay);
+    }
+  }
+
+  private handleCartBuilderAnswer(ws: WebSocket, selectedIds: number[]) {
+    const room = this.room!;
+    if (room.phase !== "playing" || room.gameVariant !== "cart_builder") return;
+
+    const entry = [...room.players.entries()].find(([, p]) => p.ws === ws);
+    if (!entry) return;
+    if (room.cartBuilderAnswers.has(entry[0])) return;
+
+    this.processCartBuilderAnswer(entry[0], selectedIds);
+  }
+
+  private processCartBuilderAnswer(playerId: string, selectedIds: number[]) {
+    const room = this.room!;
+    const player = room.players.get(playerId);
+    if (player && !player.isBot) this.resetInactivityTimer();
+
+    room.cartBuilderAnswers.set(playerId, selectedIds);
+    if (room.cartBuilderAnswers.size < room.players.size) return;
+
+    this.resolveCartBuilder();
+  }
+
+  private resolveCartBuilder() {
+    const room = this.room!;
+    if (room.cartBuilderTimer) {
+      clearTimeout(room.cartBuilderTimer);
+      room.cartBuilderTimer = null;
+    }
+
+    const prices: Record<number, number> = {};
+    for (const c of room.challenges) {
+      prices[c.challengeId] = c.targetPrice;
+    }
+
+    const playerTotals: Record<string, number> = {};
+    const playerItems: Record<string, number[]> = {};
+
+    let bestId: string | null = null;
+    let bestDiff = Infinity;
+
+    for (const [id, selectedIds] of room.cartBuilderAnswers) {
+      const total = selectedIds.reduce((sum, cid) => sum + (prices[cid] ?? 0), 0);
+      playerTotals[id] = Math.round(total * 100) / 100;
+      playerItems[id] = selectedIds;
+
+      // Closest without going over wins; if both over, closest wins
+      const diff = total - room.cartBuilderTarget;
+      const score = diff <= 0 ? Math.abs(diff) : diff + 1000; // Penalize going over
+      if (score < bestDiff) {
+        bestDiff = score;
+        bestId = id;
+      }
+    }
+
+    this.broadcast({
+      type: "cart_builder_result",
+      target: room.cartBuilderTarget,
+      playerTotals,
+      playerItems,
+      prices,
+      winner: bestId,
+      scores: this.scoresToObj(),
+    });
+
+    setTimeout(() => {
+      this.finishGame(bestId, bestId ? "closest" : "timeout");
+    }, 3000);
   }
 
   // ── Finish Game ──

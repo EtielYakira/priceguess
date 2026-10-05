@@ -77,7 +77,7 @@ export default function WaitingRoom({
             <button
               type="button"
               onClick={handleCopy}
-              className="shrink-0 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2 text-xs font-bold text-white shadow-md transition-all hover:shadow-lg active:scale-95"
+              className="h-11 shrink-0 rounded-xl bg-neon text-neon-ink px-4 py-2 text-xs font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95"
             >
               {copied ? t("share.copied") : t("game.copy")}
             </button>

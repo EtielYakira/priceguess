@@ -1,0 +1,99 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="מאחורי הקלעים: איך PriceGuess עובד מבפנים | בלוג PriceGuess Israel" description="סיפור הפיתוח של נחש את המחיר — מאיפה מגיעים המוצרים, איך עובדת מערכת הדירוג, ואיך הכל רץ על ה-edge של Cloudflare." maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-6">
+    <a href="/blog" class="self-start text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">← חזרה לבלוג</a>
+
+    <header class="flex flex-col gap-3 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="rounded-full bg-purple-100 dark:bg-purple-900/30 px-3 py-0.5 text-[11px] font-semibold text-purple-600 dark:text-purple-400">טכנולוגיה</span>
+        <span class="rounded-full bg-blue-100 dark:bg-blue-900/30 px-3 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">מאחורי הקלעים</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">מאחורי הקלעים: איך PriceGuess עובד מבפנים</h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">4 במרץ 2026 · 6 דק׳ קריאה</p>
+    </header>
+
+
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="prose-custom flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <p>
+          PriceGuess Israel הוא לא סתם משחק ניחושים — מאחוריו עומדת מערכת שלמה שאוספת מוצרים אמיתיים, מנהלת דירוגים, ומריצה משחקים מרובי-שחקנים בזמן אמת. במאמר הזה נצלול לעומק ונגלה איך הכל עובד.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">🛒 מאיפה באים המוצרים?</h2>
+        <p>
+          כל יום, סקריפט אוטומטי (CRON Worker) פונה לאתר המחירים של שופרסל ואוסף מוצרים אקראיים עם מחירים אמיתיים ועדכניים. הסקריפט מחפש קבצי XML של מחירים, מנתח אותם, ובוחר מוצרים אקראיים עם שמות, תמונות ומחירים.
+        </p>
+        <p>
+          כל יום נאספים כ-10 מוצרים ייחודיים, ומתוכם נבחר אחד כאתגר היומי. הבחירה נעשית באופן דטרמיניסטי — כלומר כל מי שנכנס למשחק באותו יום, רואה בדיוק את אותו מוצר.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">🧠 לוגיקת המשחק</h2>
+        <p>
+          כשאתם מנחשים מחיר, המשחק מחשב:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>אחוז הסטייה</strong> — כמה רחוק הניחוש שלכם מהמחיר האמיתי, באחוזים.</li>
+          <li><strong>קרבה</strong> — אם ההפרש עד 15%, הניחוש נחשב "קרוב" (צהוב). מעל 15% — "רחוק" (אדום).</li>
+          <li><strong>כיוון</strong> — חץ למעלה אם המחיר האמיתי גבוה יותר, חץ למטה אם נמוך יותר.</li>
+          <li><strong>דיוק</strong> — הפרש של פחות מחצי אגורה נחשב "מדויק" (ירוק) ומזכה בניצחון.</li>
+        </ul>
+        <p>
+          כל ההגיון הזה רץ <strong>בצד הלקוח</strong> (client-side), כך שאין עיכובי רשת. המחיר האמיתי כבר נמצא בדפדפן שלכם — כן, גם אם תפתחו את כלי המפתחים תוכלו למצוא אותו. אבל מה הכיף בזה?
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">⚔️ מערכת ה-1v1</h2>
+        <p>
+          מצב ה-1v1 הוא הפיצ'ר הטכנולוגי הכי מרשים במשחק. הוא מבוסס על <strong>Durable Objects</strong> של Cloudflare — טכנולוגיה ייחודית שמאפשרת לשמור מצב (state) על ה-edge, קרוב לשחקנים. כל חדר משחק הוא Durable Object נפרד, עם WebSocket connections לשני השחקנים.
+        </p>
+        <p>
+          כשאתם יוצרים חדר, Durable Object חדש נוצר על ה-edge הכי קרוב אליכם. כשהחבר שלכם מצטרף, שניכם מחוברים לאותו Object דרך WebSocket, ומקבלים עדכונים בזמן אמת — בלי polling, בלי עיכובים.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">🏆 מערכת הדירוג</h2>
+        <p>
+          מערכת הדירוג מבוססת על שיטת ELO, הידועה מעולם השחמט. כל שחקן מתחיל עם 1,000 נקודות דירוג. ניצחון מוסיף נקודות והפסד מוריד, אבל הכמות תלויה בדירוג של היריב.
+        </p>
+        <div class="rounded-2xl bg-amber-50 dark:bg-amber-900/20 p-4">
+          <p class="text-xs font-semibold text-amber-600 dark:text-amber-400 mb-2">דרגות הדירוג:</p>
+          <ul class="list-disc pr-5 space-y-1 text-xs">
+            <li>🥉 <strong>ברונזה</strong> — 0-1199 נקודות</li>
+            <li>🥈 <strong>כסף</strong> — 1200-1399 נקודות</li>
+            <li>🥇 <strong>זהב</strong> — 1400-1599 נקודות</li>
+            <li>💎 <strong>פלטינום</strong> — 1600-1799 נקודות</li>
+            <li>👑 <strong>יהלום</strong> — 1800+ נקודות</li>
+          </ul>
+        </div>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">☁️ הכל על ה-edge</h2>
+        <p>
+          PriceGuess רץ לגמרי על תשתית Cloudflare, ללא שרת מסורתי:
+        </p>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>Cloudflare Workers</strong> — מריצים את הקוד הראשי (Astro SSR) על ה-edge, קרוב לכל משתמש.</li>
+          <li><strong>D1 Database</strong> — מסד נתונים SQLite מבוזר שמחזיק את המוצרים, המשתמשים והדירוגים.</li>
+          <li><strong>Durable Objects</strong> — מנהלים את מצב משחקי ה-1v1 בזמן אמת.</li>
+          <li><strong>Workers Assets</strong> — מגישים את כל הקבצים הסטטיים (HTML, CSS, JS, תמונות).</li>
+        </ul>
+        <p>
+          היתרון הגדול? המשחק נטען מהר מכל מקום בעולם, והעלויות אפסיות — הכל רץ על ה-free tier של Cloudflare.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">🔓 אימות וביטחון</h2>
+        <p>
+          ההתחברות נעשית דרך Google OAuth — פשוט ומאובטח. לא שומרים סיסמאות, רק מזהה Google ייחודי. הסשן נשמר ב-JWT cookie מוצפן עם תוקף של 30 ימים. כל הנתונים עוברים ב-HTTPS, וה-cookies מוגדרים כ-HttpOnly ו-SameSite.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3">
+      <a href="/" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95">
+        🎮 שחקו עכשיו
+      </a>
+      <a href="/blog" class="text-xs text-slate-400 hover:text-blue-500 transition-colors">← חזרה לכל המאמרים</a>
+    </div>
+
+  </article>
+</BaseLayout>

@@ -1,0 +1,82 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="איך בנינו 1v1 בזמן אמת עם Durable Objects | בלוג PriceGuess Israel" description="הסיפור המלא של בניית מערכת המולטיפלייר של PriceGuess: מ-WebSocket פשוט ל-Durable Objects של Cloudflare, עם כל הטעויות בדרך." maxWidth="max-w-3xl">
+  <article class="animate-float-in flex flex-col gap-6">
+    <a href="/blog" class="self-start text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+      ← חזרה לבלוג
+    </a>
+
+    <header class="flex flex-col gap-3 text-center">
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="rounded-full bg-amber-100 dark:bg-amber-900/30 px-3 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">פיתוח</span>
+        <span class="rounded-full bg-blue-100 dark:bg-blue-900/30 px-3 py-0.5 text-[11px] font-semibold text-blue-600 dark:text-blue-400">Cloudflare</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100 sm:text-3xl">איך בנינו מולטיפלייר 1v1 בזמן אמת עם Cloudflare Durable Objects</h1>
+      <p class="text-sm text-slate-400 dark:text-slate-500">15 בפברואר 2026 · 10 דק׳ קריאה</p>
+    </header>
+
+
+    <div class="card-themed rounded-3xl p-6 sm:p-8">
+      <div class="prose-custom flex flex-col gap-5 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+        <p>
+          כשהתחלתי לבנות את PriceGuess, זה היה משחק סולו פשוט. מוצר אחד ביום, 6 ניחושים, נקודה. אבל מהר מאוד הבנתי שמה שעושה משחקים כאלה ממכרים הוא <strong>תחרות</strong>. לשחק לבד זה כיף, לשחק נגד מישהו — זה אדרנלין.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הבעיה: Cloudflare Workers הם Stateless</h2>
+        <p>
+          הדבר הראשון שצריך להבין על Cloudflare Workers הוא שהם stateless — אין להם זיכרון שנשמר בין בקשות. כל בקשה שמגיעה ל-Worker היא "נולדת מחדש". אבל למשחק 1v1 בזמן אמת אנחנו צריכים שני דברים קריטיים: <strong>חיבור רציף</strong> (WebSocket) ו<strong>מצב משותף</strong> (state) שנגיש לשני השחקנים.
+        </p>
+        <p>
+          כאן נכנסים Durable Objects של Cloudflare. בקצרה, Durable Object הוא מופע יחיד שחי בנקודה אחת ברשת, יש לו זיכרון שמחזיק מעמד, ואפשר לחבר אליו WebSockets. כל "חדר" של 1v1 הוא Durable Object אחד.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הארכיטקטורה: Service Binding</h2>
+        <p>
+          אחד הדברים שלקח לי הכי הרבה זמן להבין: ב-Cloudflare אי אפשר להריץ Durable Objects באותו Worker שמריץ את אפליקציית Astro. צריך Worker נפרד. הפתרון הוא Service Binding — מנגנון שמאפשר ל-Worker אחד "לקרוא" ל-Worker אחר כאילו הם פונקציות מקומיות, בלי HTTP roundtrip.
+        </p>
+        <p>
+          כלומר, כש-API Route ב-Astro צריך ליצור חדר חדש, הוא קורא ל-Service Binding שמעביר את הבקשה ל-Worker הנפרד שמנהל את ה-Durable Objects. מבחוץ זה נראה חלק, אבל היו כמה רגעים שהתייאשתי מזה.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מה עשיתי לא נכון (רשימה חלקית)</h2>
+        <ul class="list-disc pr-5 space-y-2">
+          <li><strong>השתמשתי ב-<code>new_classes</code> במקום <code>new_sqlite_classes</code></strong> — בחשבון חינמי של Cloudflare חייבים להשתמש ב-SQLite migration class. גיליתי את זה רק אחרי שעות של "Error: Durable Object class not found".</li>
+          <li><strong>ניסיתי לפתוח WebSocket מהדפדפן ישירות ל-DO</strong> — זה לא עובד. ה-WebSocket חייב לעבור דרך ה-Worker שמנהל את ה-Service Binding, ושם אני מעביר את הבקשה ל-DO.</li>
+          <li><strong>שכחתי שה-state נמחק כשה-DO "ישן"</strong> — Durable Objects עוברים eviction אחרי חוסר פעילות. המשמעות: אם שני שחקנים ממתינים 30 דקות בלי פעולה, כל ה-state של המשחק נעלם. הפתרון: שמירה ב-SQLite Storage של ה-DO.</li>
+          <li><strong>סדר הדיפלוי חשוב</strong> — אם מדפלייים את אפליקציית Astro לפני ה-DO Worker, ה-Service Binding נכשל כי הוא מנסה להתחבר ל-Worker שלא קיים עדיין.</li>
+        </ul>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מנגנון ה-Matchmaking</h2>
+        <p>
+          שחקן שרוצה משחק אקראי שולח בקשה ל-API. ה-API בודק ב-D1 אם יש חדר פתוח שמחכה לשחקן שני. אם כן — מצרף אותו לחדר. אם לא — יוצר חדר חדש ומגדיר טיימר של 10 שניות. אם אף אחד לא מצטרף תוך 10 שניות, ה-DO מייצר "בוט" שמשחק עם עיכובים אקראיים כדי שירגיש אנושי.
+        </p>
+        <p>
+          הבוט הוא אחד הדברים שהכי גאה בהם. הוא לא משתמש בנתונים אמיתיים — פשוט מנחש בטווח סביר סביב המחיר האמיתי, עם קצת רנדומליות. הניחושים שלו "מרגישים" כמו שחקן אמיתי.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">מערכת הדירוג (ELO)</h2>
+        <p>
+          למשחקים מדורגים, ייבאתי את מערכת ELO הקלאסית מהשחמט. כל שחקן מתחיל עם 1000 נקודות. ניצחון נגד שחקן חזק נותן יותר נקודות, הפסד נגד שחקן חלש גורע יותר. הוספתי גם מערכת ליגות — ברונזה, כסף, זהב, פלטינום, יהלום — שנותנת לשחקנים תחושת התקדמות.
+        </p>
+        <p>
+          הגורם K שבחרתי הוא 32 (הסטנדרט בשחמט מהיר), מה שאומר שהדירוג מגיב מהר לתוצאות. זה מתאים למשחק כמו שלנו שבו רוצים שהנגות ירגישו חזק.
+        </p>
+
+        <h2 class="text-lg font-bold text-blue-600 dark:text-blue-400 mt-2">הטיפ שלי למי שרוצה לבנות מולטיפלייר</h2>
+        <p>
+          <strong>תתחילו קטן</strong>. הגרסה הראשונה של ה-1v1 תמכה רק ב"קלאסי" — סיבוב אחד, 6 ניחושים, מי שמנחש ראשון מנצח. רק אחרי שזה עבד חלק הוספתי Best of 3, Best of 5, Picture Match, ו-Ranked. כל מצב חדש נבנה כ"הרחבה" של הלוגיקה הבסיסית, לא כשכתוב מאפס.
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3">
+      <a href="/1v1" class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg active:scale-95">
+        ⚔️ שחקו 1v1 עכשיו
+      </a>
+      <a href="/blog" class="text-xs text-slate-400 hover:text-blue-500 transition-colors">← חזרה לכל המאמרים</a>
+    </div>
+
+  </article>
+</BaseLayout>

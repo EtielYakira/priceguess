@@ -4,7 +4,6 @@ import { t } from "../i18n/t";
 
 type ArchiveEntry = {
   challenge_date: string;
-  item_name: string;
   played: number;
   won: number;
 };
@@ -63,12 +62,13 @@ export default function ArchiveCalendar() {
           onClick={() => setSelectedChallenge(null)}
           className="self-start rounded-xl bg-white/90 dark:bg-slate-800/90 px-4 py-2 text-sm font-semibold text-blue-600 dark:text-blue-400 shadow-md backdrop-blur transition-all hover:bg-white hover:shadow-lg hover:scale-105"
         >
-          ← חזרה לארכיון
+          {t("archive.backToArchive")}
         </button>
         <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-          ארכיון — {selectedChallenge.challengeDate}
+          {t("archive.archiveLabel")} {selectedChallenge.challengeDate}
         </p>
         <GuessGame
+          key={selectedChallenge.challengeDate}
           itemName={selectedChallenge.itemName}
           description={selectedChallenge.description}
           imageUrl={selectedChallenge.imageUrl}
@@ -85,8 +85,8 @@ export default function ArchiveCalendar() {
     <div className="flex flex-col gap-3">
       {entries.length === 0 ? (
         <div className="rounded-3xl border-2 border-dashed border-blue-200 dark:border-blue-800 bg-white/80 dark:bg-slate-800/80 p-10 text-center shadow-lg backdrop-blur-md">
-          <p className="text-base font-medium text-slate-600 dark:text-slate-300">אין אתגרים ישנים עדיין.</p>
-          <p className="mt-1 text-sm text-slate-400">חזרו מחר!</p>
+          <p className="text-base font-medium text-slate-600 dark:text-slate-300">{t("archive.noOldChallenges")}</p>
+          <p className="mt-1 text-sm text-slate-400">{t("archive.comeBackTomorrow")}</p>
         </div>
       ) : (
         entries.map((entry) => {
@@ -94,14 +94,22 @@ export default function ArchiveCalendar() {
           const dayName = dateObj.toLocaleDateString("he-IL", { weekday: "short" });
           const dateStr = dateObj.toLocaleDateString("he-IL", { day: "numeric", month: "short" });
 
-          // Check localStorage for archive play status
+          // Check localStorage for archive play status (includes won/lost)
           let locallyPlayed = false;
+          let locallyWon = false;
           try {
-            locallyPlayed = !!localStorage.getItem(`priceguess_daily_archive_${entry.challenge_date}`);
+            const saved = localStorage.getItem(`priceguess_daily_archive_${entry.challenge_date}`);
+            if (saved) {
+              const data = JSON.parse(saved) as { status?: string };
+              if (data.status === "won" || data.status === "lost") {
+                locallyPlayed = true;
+                locallyWon = data.status === "won";
+              }
+            }
           } catch { /* ignore */ }
 
           const played = entry.played === 1 || locallyPlayed;
-          const won = entry.won === 1;
+          const won = entry.won === 1 || locallyWon;
 
           return (
             <button
@@ -121,7 +129,6 @@ export default function ArchiveCalendar() {
                 <span className="text-sm font-bold text-slate-700 dark:text-slate-200">{dateStr}</span>
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">{entry.item_name}</p>
                 <p className={`text-xs font-semibold ${
                   played
                     ? won

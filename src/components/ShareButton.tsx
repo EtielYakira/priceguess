@@ -86,6 +86,28 @@ export default function ShareButton({
         </svg>
       ),
     },
+    {
+      name: t("share.tiktok"),
+      color: "bg-black hover:bg-gray-800",
+      // TikTok doesn't support URL-based text share. Open the upload page so
+      // the user can paste their generated image + caption there.
+      href: "https://www.tiktok.com/upload",
+      icon: (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.321 5.562a5.124 5.124 0 01-.443-.258 6.228 6.228 0 01-1.137-.966c-.849-.971-1.166-1.956-1.282-2.645h.004C16.368 1.1 16.4.61 16.41.56h-3.32v12.84c0 .172 0 .343-.007.51v.154c0 .014-.002.027-.004.042v.008a2.82 2.82 0 01-1.416 2.228 2.777 2.777 0 01-1.375.363c-1.538 0-2.786-1.254-2.786-2.803s1.248-2.803 2.786-2.803c.292 0 .573.045.836.13l.004-3.37a6.117 6.117 0 00-4.725 1.379 6.458 6.458 0 00-1.41 1.742c-.137.231-.652 1.176-.714 2.71-.04.869.222 1.77.346 2.143v.008c.079.22.384.971.881 1.604a6.67 6.67 0 001.427 1.342v-.008l.008.008c2.129 1.446 4.49 1.351 4.49 1.351.406-.017 1.768 0 3.315-.738 1.716-.818 2.693-2.036 2.693-2.036a6.05 6.05 0 001.068-1.767c.29-.756.387-1.663.387-2.023V7.8c.053.032.77.502.77.502s1.034.663 2.648.982c1.157.227 2.715.275 2.715.275V6.365c-.547.06-1.655-.11-2.792-.67z" />
+        </svg>
+      ),
+    },
+    {
+      name: t("share.instagram"),
+      color: "bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] hover:opacity-90",
+      href: "https://www.instagram.com",
+      icon: (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2.163c3.204 0 3.584.012 4.849.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.849.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
+        </svg>
+      ),
+    },
   ];
 
   return (
@@ -94,8 +116,8 @@ export default function ShareButton({
       <button
         type="button"
         onClick={handleNativeShare}
-        className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-bold transition-all duration-300 hover:scale-105 active:scale-95 ${
-          "bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md hover:shadow-lg"
+        className={`inline-flex items-center gap-2 h-11 rounded-2xl px-5 py-2.5 text-sm font-extrabold transition-all duration-300 hover:scale-105 active:scale-95 ${
+          "bg-neon text-neon-ink neon-glow hover:brightness-110"
         }`}
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

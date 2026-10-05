@@ -27,6 +27,7 @@ export async function GET({ params, request, locals }: APIContext) {
     `SELECT challenge_date, item_name, description, image_url, unit, target_price
      FROM daily_challenges
      WHERE challenge_date = ?
+     ORDER BY id ASC
      LIMIT 1`
   ).bind(date).first();
 

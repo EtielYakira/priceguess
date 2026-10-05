@@ -2,9 +2,11 @@
 import "../styles/global.css";
 import LoginButton from "../components/LoginButton";
 import ThemeToggle from "../components/ThemeToggle";
+import AnimationToggle from "../components/AnimationToggle";
+import LanguageToggle from "../components/LanguageToggle";
 import SiteFooter from "../components/SiteFooter.astro";
 import { getSessionUser, getUserProfile } from "../lib/auth";
-import strings from "../i18n/he.json";
+import { getLang, getStrings } from "../i18n/server";
 
 interface Props {
   title: string;
@@ -16,6 +18,11 @@ interface Props {
   /** Max width class for main content */
   maxWidth?: string;
 }
+
+const lang = getLang(Astro.request);
+const strings = getStrings(Astro.request);
+const dir = lang === "he" ? "rtl" : "ltr";
+const ogLocale = lang === "he" ? "he_IL" : "en_US";
 
 const {
   title,
@@ -37,50 +44,167 @@ if (sessionUser && db) {
 }
 ---
 
-<html lang="he" dir="rtl">
+<html lang={lang} dir={dir}>
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#0b0f12" />
+    <!-- Neon Bodega type system: Fraunces (display), Bricolage Grotesque (UI),
+         JetBrains Mono (prices), Rubik (Hebrew). Weight extremes 200/800. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200;12..96,400;12..96,800&family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,900&family=JetBrains+Mono:wght@500;800&family=Rubik:wght@300;500;800;900&display=swap"
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="google-adsense-account" content="ca-pub-5205763574136123">
+    <meta name="google-site-verification" content="912YboooXJdBFO3M9B5BFwkJDZjGrcFWTqcuTfygTvY" />
+    <link rel="canonical" href={`https://price.etiel.dev${Astro.url.pathname}`} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={`https://price.etiel.dev${Astro.url.pathname}`} />
+    <meta property="og:site_name" content="ניחוש בקופה!" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content="https://price.etiel.dev/logo.svg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="https://price.etiel.dev/logo.svg" />
+    <meta name="keywords" content="ניחוש בקופה, משחק ניחוש מחירים, וורדל, משחק ניחושים, משחק ניחוש מחיר, ניחוש מחירים משחק, נחש את המחיר, משחק מחירים, סופרמרקט, Wordle בעברית, וורדל ישראלי, price guessing game, PriceGuess Israel" />
+    <link rel="alternate" hreflang="he" href={`https://price.etiel.dev${Astro.url.pathname}`} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "ניחוש בקופה! — משחק ניחוש מחירים",
+      "alternateName": [
+        "ניחוש בקופה",
+        "ניחוש בקופה!",
+        "משחק ניחוש מחירים",
+        "משחק ניחוש מחיר",
+        "משחק ניחושים",
+        "ניחוש מחירים משחק",
+        "נחש את המחיר",
+        "וורדל ישראלי",
+        "PriceGuess Israel",
+        "PriceGuess"
+      ],
+      "url": "https://price.etiel.dev",
+      "description": description,
+      "inLanguage": lang,
+      "publisher": {
+        "@type": "Person",
+        "name": "Etiel Yakira",
+        "alternateName": "אתיאל יקירא",
+        "url": "https://www.etiel.dev"
+      }
+    })} />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "ניחוש בקופה! — משחק ניחוש מחירים",
+      "alternateName": [
+        "ניחוש בקופה",
+        "משחק ניחוש מחירים",
+        "משחק ניחושים",
+        "משחק ניחוש מחיר",
+        "וורדל ישראלי",
+        "נחש את המחיר",
+        "PriceGuess Israel"
+      ],
+      "description": "ניחוש בקופה! — משחק ניחוש מחירים ישראלי בסגנון וורדל. נחשו את מחיר המוצרים מהסופר ב-6 ניסיונות! אתגר יומי, 1v1 מולטיפלייר, גבוה או נמוך, מיון מחירים ובניית עגלה.",
+      "url": "https://price.etiel.dev",
+      "genre": ["Trivia", "Casual", "Educational", "Word Game"],
+      "gamePlatform": "Web Browser",
+      "applicationCategory": "Game",
+      "operatingSystem": "Any",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ILS" },
+      "author": {
+        "@type": "Person",
+        "name": "Etiel Yakira",
+        "alternateName": "אתיאל יקירא",
+        "url": "https://www.etiel.dev"
+      },
+      "inLanguage": ["he", "en"],
+      "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 2 }
+    })} />
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5205763574136123" crossorigin="anonymous"></script>
-    <!-- Anti-FOUC: apply dark mode before paint -->
+    <!-- Anti-FOUC: apply dark mode + language + animation setting before paint -->
     <script is:inline>
       (function() {
         var t = localStorage.getItem('priceguess-theme');
         if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
           document.documentElement.classList.add('dark');
         }
+        // Animation setting — default ON; only off if user explicitly toggled it.
+        // We do NOT auto-disable on prefers-reduced-motion (many mobile users have
+        // it enabled for battery). Users who want them off can click the sparkle
+        // toggle in the header; OS reduce-motion is still respected at the CSS
+        // @media level for basic motion safety.
+        var a = localStorage.getItem('priceguess-animations');
+        var animOff = a === 'off';
+        document.documentElement.setAttribute('data-animations', animOff ? 'off' : 'on');
+        // Language is handled via cookie on server side, but ensure consistency
+        var c = document.cookie.match(/priceguess-lang=(he|en)/);
+        if (c) {
+          document.documentElement.lang = c[1];
+          document.documentElement.dir = c[1] === 'he' ? 'rtl' : 'ltr';
+        }
       })();
     </script>
   </head>
-  <body class="flex min-h-screen flex-col">
+  <body class="bodega-base relative flex min-h-screen flex-col overscroll-y-contain">
+    <!-- Fixed Neon Bodega backdrop: geometric grid + lime spotlight -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-spotlight" aria-hidden="true"></div>
+
+    <!-- Skip to content link (WCAG 2.4.1) -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-[100] focus:rounded-xl focus:bg-neon focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-neon-ink focus:shadow-lg">
+      {lang === "he" ? "דלג לתוכן הראשי" : "Skip to main content"}
+    </a>
+
     {!hideHeader && (
-      <header class="bg-header-gradient px-4 py-4 text-white shadow-lg sm:px-6">
-        <div class={`mx-auto flex items-center justify-between gap-2 ${maxWidth}`}>
-          <a href="/" class="flex items-center gap-2 sm:gap-3 animate-float-in">
-            <img src="/logo.svg" alt="PriceGuess" class="h-10 w-10 sm:h-12 sm:w-12" onerror="this.style.display='none'" />
-            <span class="text-xl font-bold sm:text-2xl title-gradient">{strings.site.title}</span>
+      <header role="banner" class="relative z-20 border-b border-white/5 bg-header-gradient px-3 py-3 text-white shadow-[0_4px_24px_rgba(0,0,0,0.5)] sm:px-6 sm:py-4">
+        <div class={`mx-auto flex items-center justify-between gap-1.5 sm:gap-3 ${maxWidth}`}>
+          <a href="/" class="flex items-center gap-1.5 sm:gap-3 animate-float-in min-w-0">
+            <img src="/logo.svg" alt="PriceGuess" class="h-8 w-8 sm:h-11 sm:w-11 shrink-0" onerror="this.style.display='none'" />
+            <span class="text-base font-bold sm:text-2xl title-gradient truncate">{strings.site.title}</span>
           </a>
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+            <LanguageToggle client:load />
             <ThemeToggle client:load />
+            <AnimationToggle client:load />
             <a
               href="/leaderboard"
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur transition-all duration-300 hover:bg-white/30 hover:scale-110"
+              class="group relative flex h-8 sm:h-9 items-center gap-1 rounded-lg sm:rounded-xl bg-white/10 px-2 sm:px-2.5 text-white backdrop-blur transition-all duration-300 hover:bg-neon hover:text-neon-ink hover:scale-110 active:scale-95"
               title={strings.footer.leaderboard}
             >
-              🏆
+              <span class="text-sm sm:text-base transition-transform duration-300 group-hover:animate-checkout-beep">🏆</span>
+              <span class="hidden sm:inline text-[10px] font-semibold opacity-80">{strings.footer.leaderboard}</span>
+              <span class="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:hidden">{strings.footer.leaderboard}</span>
+            </a>
+            <a
+              href="/modes"
+              class="group relative flex h-8 sm:h-9 items-center gap-1 rounded-lg sm:rounded-xl bg-white/10 px-2 sm:px-2.5 text-white backdrop-blur transition-all duration-300 hover:bg-neon hover:text-neon-ink hover:scale-110 active:scale-95"
+              title={strings.modes?.gameModes || "Game Modes"}
+            >
+              <span class="text-sm sm:text-base transition-transform duration-300 group-hover:rotate-12">🎮</span>
+              <span class="hidden sm:inline text-[10px] font-semibold opacity-80">{strings.modes?.gameModes || "מצבים"}</span>
+              <span class="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:hidden">{strings.modes?.gameModes || "מצבים"}</span>
             </a>
             <a
               href="/1v1"
-              class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur transition-all duration-300 hover:bg-white/30 hover:scale-110"
+              class="group relative flex h-8 sm:h-9 items-center gap-1 rounded-lg sm:rounded-xl bg-white/10 px-2 sm:px-2.5 text-white backdrop-blur transition-all duration-300 hover:bg-neon hover:text-neon-ink hover:scale-110 active:scale-95"
               title="1v1"
             >
-              ⚔️
+              <span class="text-sm sm:text-base transition-transform duration-300 group-hover:scale-125">⚔️</span>
+              <span class="hidden sm:inline text-[10px] font-semibold opacity-80">1v1</span>
+              <span class="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[10px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:hidden">1v1</span>
             </a>
             <LoginButton
               client:load
@@ -100,14 +224,37 @@ if (sessionUser && db) {
       </header>
     )}
 
-    <main class={`bg-page mx-auto flex w-full flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12 ${maxWidth}`}>
+    <main id="main-content" role="main" class={`bg-page mx-auto flex w-full flex-1 flex-col gap-4 sm:gap-8 px-3 py-4 sm:px-6 sm:py-10 ${maxWidth}`}>
       <slot />
     </main>
 
     {!hideFooter && (
-      <footer class="bg-footer-gradient">
-        <SiteFooter />
+      <footer role="contentinfo" class="relative z-10 bg-footer-gradient">
+        <SiteFooter lang={lang} />
       </footer>
     )}
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-consent" style="display:none; position:fixed; bottom:0; left:0; right:0; z-index:9999;" class="bg-slate-900 text-slate-200 px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.2)]">
+      <div class={`mx-auto flex items-center justify-between gap-3 flex-wrap ${maxWidth}`}>
+        <p class="text-xs leading-relaxed flex-1 min-w-[200px]">
+          {lang === "he"
+            ? <>אתר זה משתמש בעוגיות לצורך ניתוח ופרסום (Google AdSense). המשך השימוש באתר מהווה הסכמה לשימוש בעוגיות. <a href="/privacy" class="text-blue-400 underline">מדיניות פרטיות</a></>
+            : <>This site uses cookies for analytics and advertising (Google AdSense). By continuing, you consent to cookies. <a href="/privacy" class="text-blue-400 underline">Privacy Policy</a></>
+          }
+        </p>
+        <div class="flex gap-2 shrink-0">
+          <button onclick="localStorage.setItem('cookie-consent','accepted');document.getElementById('cookie-consent').style.display='none'" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 transition-colors">
+            {lang === "he" ? "אישור" : "Accept"}
+          </button>
+          <button onclick="localStorage.setItem('cookie-consent','declined');document.getElementById('cookie-consent').style.display='none'" class="rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-400 hover:text-slate-200 transition-colors">
+            {lang === "he" ? "דחייה" : "Decline"}
+          </button>
+        </div>
+      </div>
+    </div>
+    <script is:inline>
+      if(!localStorage.getItem('cookie-consent')){document.getElementById('cookie-consent').style.display='block';}
+    </script>
   </body>
 </html>

@@ -9,6 +9,9 @@ import WaitingRoom from "./WaitingRoom";
 import OpponentPanel from "./OpponentPanel";
 import WinnerOverlay from "./WinnerOverlay";
 import PictureMatchRound from "./PictureMatchRound";
+import HigherLowerRound from "./HigherLowerRound";
+import DragSortRound from "./DragSortRound";
+import CartBuilderRound from "./CartBuilderRound";
 import {
   useSpringIn,
   useScaleBounce,
@@ -20,7 +23,7 @@ import { t } from "../i18n/t";
 
 type Proximity = "near" | "far";
 type Direction = "up" | "down";
-type GameVariant = "classic" | "best_of_3" | "best_of_5" | "picture_match";
+type GameVariant = "classic" | "best_of_3" | "best_of_5" | "picture_match" | "higher_lower" | "drag_sort" | "cart_builder";
 
 type GuessResult = {
   guessValue: number;
@@ -111,6 +114,18 @@ export default function MultiplayerGame({
   // Picture match state
   const [pictureMatchRound, setPictureMatchRound] = useState<PictureMatchRoundData | null>(null);
   const [pictureMatchResult, setPictureMatchResult] = useState<PictureMatchResultData | null>(null);
+
+  // Higher/Lower state
+  const [hlRound, setHlRound] = useState<any>(null);
+  const [hlResult, setHlResult] = useState<any>(null);
+
+  // Drag sort state
+  const [dsRound, setDsRound] = useState<any>(null);
+  const [dsResult, setDsResult] = useState<any>(null);
+
+  // Cart builder state
+  const [cbRound, setCbRound] = useState<any>(null);
+  const [cbResult, setCbResult] = useState<any>(null);
 
   // Rematch state
   const [rematchState, setRematchState] = useState<"none" | "requested" | "opponent_requested">("none");
@@ -244,6 +259,12 @@ export default function MultiplayerGame({
       setOpponent((prev) => prev ? { ...prev, attemptCount: 0, proximities: [] } : prev);
       setPictureMatchRound(null);
       setPictureMatchResult(null);
+      setHlRound(null);
+      setHlResult(null);
+      setDsRound(null);
+      setDsResult(null);
+      setCbRound(null);
+      setCbResult(null);
       setRoundResultText(null);
     });
 
@@ -263,6 +284,41 @@ export default function MultiplayerGame({
       setScores(data.scores);
       if (data.playerCorrect[playerId]) haptic("success");
       else haptic("warning");
+    });
+
+    // Higher/Lower messages
+    ws.on("higher_lower_round", (data: any) => {
+      setHlRound(data);
+      setHlResult(null);
+      setScores(data.scores);
+    });
+    ws.on("higher_lower_result", (data: any) => {
+      setHlResult(data);
+      setScores(data.scores);
+      if (data.playerCorrect[playerId]) haptic("success");
+      else haptic("warning");
+    });
+
+    // Drag sort messages
+    ws.on("drag_sort_round", (data: any) => {
+      setDsRound(data);
+      setDsResult(null);
+      setScores(data.scores);
+    });
+    ws.on("drag_sort_result", (data: any) => {
+      setDsResult(data);
+      setScores(data.scores);
+    });
+
+    // Cart builder messages
+    ws.on("cart_builder_round", (data: any) => {
+      setCbRound(data);
+      setCbResult(null);
+      setScores(data.scores);
+    });
+    ws.on("cart_builder_result", (data: any) => {
+      setCbResult(data);
+      setScores(data.scores);
     });
 
     // Multi-round result
@@ -365,6 +421,18 @@ export default function MultiplayerGame({
     });
   };
 
+  const handleHigherLowerAnswer = (answer: "higher" | "lower") => {
+    wsRef.current?.send({ type: "higher_lower_answer", answer });
+  };
+
+  const handleDragSortAnswer = (placements: Record<number, "below" | "above">) => {
+    wsRef.current?.send({ type: "drag_sort_answer", placements });
+  };
+
+  const handleCartBuilderAnswer = (selectedIds: number[]) => {
+    wsRef.current?.send({ type: "cart_builder_answer", selectedIds });
+  };
+
   const handleRematchRequest = () => {
     wsRef.current?.send({ type: "rematch_request" });
     setRematchState("requested");
@@ -374,12 +442,19 @@ export default function MultiplayerGame({
   const canGuess = isPlaying && myAttempts.length < MAX_ATTEMPTS;
   const isMultiRound = gameVariant === "best_of_3" || gameVariant === "best_of_5";
   const isPictureMatch = gameVariant === "picture_match";
+  const isHigherLower = gameVariant === "higher_lower";
+  const isDragSort = gameVariant === "drag_sort";
+  const isCartBuilder = gameVariant === "cart_builder";
+  const isSpecialMode = isPictureMatch || isHigherLower || isDragSort || isCartBuilder;
 
   const variantLabel = {
     classic: "",
     best_of_3: t("multiplayer.bestOf3"),
     best_of_5: t("multiplayer.bestOf5"),
     picture_match: t("multiplayer.pictureMatch"),
+    higher_lower: t("higherLower.title"),
+    drag_sort: t("dragSort.title"),
+    cart_builder: t("cartBuilder.title"),
   }[gameVariant];
 
   // ── Waiting Phase ──
@@ -404,14 +479,14 @@ export default function MultiplayerGame({
           className="rounded-3xl bg-white/90 dark:bg-slate-800/90 p-12 text-center shadow-2xl backdrop-blur-md"
         >
           {variantLabel && (
-            <span className="inline-block rounded-full bg-purple-100 dark:bg-purple-900/30 px-3 py-1 text-xs font-bold text-purple-700 dark:text-purple-300 mb-3">
+            <span className="inline-block rounded-full bg-neon px-3 py-1 text-xs font-bold text-neon-ink mb-3">
               {variantLabel}
             </span>
           )}
           <p className="text-sm font-medium text-slate-400 dark:text-slate-500">{t("multiplayer.gameStartsIn")}</p>
           <animated.p
             style={countdownSpring}
-            className="mt-4 text-8xl font-black bg-gradient-to-r from-blue-600 to-blue-500 bg-clip-text text-transparent"
+            className="mt-4 text-8xl font-black bg-blue-600 bg-clip-text text-transparent"
           >
             {countdown}
           </animated.p>
@@ -439,10 +514,10 @@ export default function MultiplayerGame({
         </a>
 
         {/* Round & Score indicator for multi-round */}
-        {(isMultiRound || isPictureMatch) && (
+        {(isMultiRound || isSpecialMode) && (
           <div className="flex items-center gap-3 rounded-xl bg-white/90 dark:bg-slate-800/90 px-4 py-2 shadow-md backdrop-blur">
             {variantLabel && (
-              <span className="text-xs font-bold text-purple-600">{variantLabel}</span>
+              <span className="text-xs font-bold text-neon">{variantLabel}</span>
             )}
             <span className="text-xs text-slate-400 dark:text-slate-500">|</span>
             <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -481,8 +556,33 @@ export default function MultiplayerGame({
         </animated.div>
       )}
 
-      {/* Picture Match Mode */}
-      {isPictureMatch && pictureMatchRound ? (
+      {/* Higher/Lower Mode */}
+      {isHigherLower && hlRound ? (
+        <HigherLowerRound
+          key={hlRound.roundNumber}
+          roundData={hlRound}
+          result={hlResult}
+          myPlayerId={myPlayerId}
+          onAnswer={handleHigherLowerAnswer}
+          disabled={phase !== "playing"}
+        />
+      ) : isDragSort && dsRound ? (
+        <DragSortRound
+          roundData={dsRound}
+          result={dsResult}
+          myPlayerId={myPlayerId}
+          onAnswer={handleDragSortAnswer}
+          disabled={phase !== "playing"}
+        />
+      ) : isCartBuilder && cbRound ? (
+        <CartBuilderRound
+          roundData={cbRound}
+          result={cbResult}
+          myPlayerId={myPlayerId}
+          onAnswer={handleCartBuilderAnswer}
+          disabled={phase !== "playing"}
+        />
+      ) : isPictureMatch && pictureMatchRound ? (
         <PictureMatchRound
           key={pictureMatchRound.roundNumber}
           roundNumber={pictureMatchRound.roundNumber}
@@ -495,7 +595,7 @@ export default function MultiplayerGame({
           onAnswer={handlePictureMatchAnswer}
           disabled={phase !== "playing"}
         />
-      ) : !isPictureMatch ? (
+      ) : !isSpecialMode ? (
         /* Classic / Best of N Mode */
         <div className="grid gap-6 md:grid-cols-2">
           {/* Your Game */}
@@ -507,7 +607,7 @@ export default function MultiplayerGame({
                 className="overflow-hidden rounded-3xl bg-white/90 dark:bg-slate-800/90 p-5 text-center shadow-xl backdrop-blur-md"
               >
                 <div className="flex flex-col items-center gap-3">
-                  <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-blue-50 to-blue-50 shadow-inner ring-2 ring-blue-100">
+                  <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-2xl bg-blue-50 dark:bg-slate-700 shadow-inner ring-2 ring-blue-100 dark:ring-blue-800">
                     {challenge.imageUrl && !isImageBroken ? (
                       <img
                         src={challenge.imageUrl}
@@ -529,7 +629,7 @@ export default function MultiplayerGame({
                     <p className="text-xs text-slate-500 dark:text-slate-400">{challenge.description}</p>
                   )}
                   {challenge.unit && (
-                    <span className="inline-block rounded-full bg-gradient-to-r from-blue-100 to-blue-100 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
+                    <span className="inline-block rounded-full bg-blue-100 dark:bg-blue-900/40 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-400">
                       {challenge.unit}
                     </span>
                   )}
@@ -594,7 +694,7 @@ export default function MultiplayerGame({
                         min="0"
                         value={guessInput}
                         onChange={(e) => setGuessInput(e.target.value)}
-                        className="w-full rounded-2xl border-2 border-blue-200 dark:border-blue-700 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 py-2.5 ps-9 pe-3 text-center text-base shadow-sm transition-all focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-200 disabled:bg-slate-50 dark:disabled:bg-slate-800"
+                        className="w-full rounded-2xl border-2 border-blue-200 dark:border-blue-700 bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 py-2.5 ps-9 pe-3 text-center text-base shadow-sm transition-all focus:border-neon focus:outline-none focus:ring-2 focus:ring-[color:var(--color-accent-glow)] disabled:bg-slate-50 dark:disabled:bg-slate-800"
                         placeholder="14.90"
                         disabled={!canGuess}
                       />
@@ -602,7 +702,7 @@ export default function MultiplayerGame({
                     <animated.button
                       type="submit"
                       style={btnStyle}
-                      className="rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:from-blue-700 hover:to-blue-600 hover:shadow-lg active:scale-95 disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:shadow-none disabled:hover:scale-100"
+                      className="h-11 rounded-2xl bg-neon text-neon-ink px-4 py-2.5 text-sm font-extrabold neon-glow transition-all hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:bg-none disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:shadow-none disabled:hover:scale-100 disabled:text-slate-500"
                       disabled={!canGuess}
                     >
                       {t("game.guessButton")}
@@ -650,16 +750,16 @@ function GuessRow({ attempt }: { attempt: { guessValue: number; deltaPct: number
       : t("game.far");
 
   const labelColor = attempt.isCorrect
-    ? "text-emerald-600"
+    ? "text-emerald-600 dark:text-emerald-400"
     : isClose
-      ? "text-amber-600"
-      : "text-red-600";
+      ? "text-amber-600 dark:text-amber-400"
+      : "text-red-600 dark:text-red-400";
 
   const indicatorClass = attempt.isCorrect
-    ? "bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-emerald-200"
+    ? "bg-emerald-500 text-white shadow-emerald-200"
     : isClose
-      ? "bg-gradient-to-br from-amber-300 to-amber-500 text-white shadow-amber-200"
-      : "bg-gradient-to-br from-red-400 to-red-600 text-white shadow-red-200";
+      ? "bg-amber-400 text-white shadow-amber-200"
+      : "bg-red-500 text-white shadow-red-200";
 
   const directionText = !attempt.isCorrect
     ? attempt.direction === "up"
